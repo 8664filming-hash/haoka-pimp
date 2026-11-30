@@ -21,9 +21,9 @@
 // =====================================================================
 
 export const CONFIG = {
-  SUPABASE_URL: 'https://ebxhycczmmyhaytodmgk.supabase.co',   // 待填：公司 Supabase 專案網址（Dashboard > Settings > API）
+  SUPABASE_URL: ''  /* 預覽版留空，不連正式庫 */,   // 待填：公司 Supabase 專案網址（Dashboard > Settings > API）
   // 公開的 publishable（anon）key，可以寫進網頁。每人一把的私鑰絕不寫在這裡，只從網址 ?k=、#k= 或 localStorage 來。
-  SUPABASE_ANON_KEY: 'sb_publishable_yM3AAfdBh4l6sKbiO0tT1Q_DJ2DQ4sg',   // 待填
+  SUPABASE_ANON_KEY: '',   // 待填
   KEY_STORAGE: 'copp_key',          // 與個人版的 opp_key 分開，兩個面板不互蓋
   SNAPSHOT_KEY: 'copp.snapshot.v1', // 與個人版的 opp.snapshot.* 分開
   POLL_MS: 15000,          // 輪詢備援
@@ -86,11 +86,11 @@ export const keyTag = () => KEY.slice(0, 6);        // 快照用，不是完整�
 
 export async function createAdapter() {
   const mockFlag = qs.get('mock');
-  const forceMock = mockFlag !== null && mockFlag !== '0';
+  const forceMock = (typeof window !== 'undefined' && window.PIX_PREVIEW) || (mockFlag !== null && mockFlag !== '0');
   const configured = CONFIG.SUPABASE_URL.startsWith('http') && !CONFIG.SUPABASE_URL.includes('YOUR-PROJECT-REF') && !CONFIG.SUPABASE_ANON_KEY.startsWith('YOUR-');
   if (!configured) console.info('[好咖皮條客] adapter.js 的 SUPABASE_URL / SUPABASE_ANON_KEY 還是待填佔位，目前顯示示範資料');
   if (hasKey() && !forceMock && configured) return liveAdapter();
-  const { mockAdapter } = await import('./mock.js?v91');   // ?v 跟 sw.js 的 CACHE 一起換
+  const { mockAdapter } = await import('./mock.js?v93');   // ?v 跟 sw.js 的 CACHE 一起換
   return mockAdapter(forceMock ? mockFlag : '');
 }
 
@@ -295,7 +295,7 @@ export const normalizeFollowups = d => (Array.isArray(d) ? d : (d && Array.isArr
 
 // ---------- v90：每人外觀設定（只收白名單欄位） ----------
 // skin：1 暮光色塊（預設）、2 片場夜拍、3 黑白場記板。之後要加欄位（例如字級）在這裡加白名單，後端 opp_pref_set 也要同步。
-export const SKINS = { 1: '暮光色塊', 2: '片場夜拍', 3: '黑白場記板' };
+export const SKINS = { 1: '暮光', 2: '日炎豹紋', 3: '標案時刻表' };
 export const cleanPrefs = p => { const o = {}; const s = Number(p && p.skin); if (SKINS[s]) o.skin = s; return o; };
 export function normalizePrefs(d) { if (Array.isArray(d)) d = d[0]; if (!d || typeof d !== 'object') return null; const o = cleanPrefs(d); return Object.keys(o).length ? o : null; }
 const prefMissing = e => (e instanceof AdapterError && (e.status === 404 || /PGRST202|Could not find the function/i.test(e.message || ''))) ? new AdapterError('missing', e.message, e.status) : e;
