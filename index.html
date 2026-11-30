@@ -2,7 +2,7 @@
 <html lang="zh-Hant" data-skin="1" data-layout="2" data-tab="today">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>好咖皮條客</title>
 <meta name="description" content="政府標案、補助徵件、企劃提案與進行中進度，集中在這裡看">
 <meta name="robots" content="noindex,nofollow">
@@ -19,12 +19,13 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v81">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v81">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v81">
-<link rel="stylesheet" href="css/app.css?v91">
+<link rel="stylesheet" href="css/app.css?v92">
 <!-- 網路字型只當加分：不擋畫面，載入完再換上；沒網路時走系統字型。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"></noscript>
+<script>/* v92 鎖雙指放大（老大 12/01 06:02「二鎖」，做法同逐流 v257）：iOS 會忽略 user-scalable=no，所以再擋 gesture 事件與兩指以上的 touchmove；一指捲動、點按不受影響 */(function(){var no=function(e){e.preventDefault()};document.addEventListener('gesturestart',no,{passive:false});document.addEventListener('gesturechange',no,{passive:false});document.addEventListener('gestureend',no,{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
 </head>
 <body>
 <button id="updbar" data-act="upd" type="button" hidden>有新版本，點一下更新</button>
@@ -51,6 +52,6 @@
 <div id="dlg" hidden></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <!-- 改版時 css／js 網址後面的 ?v 要跟 version.json、sw.js 的 CACHE 一起換，手機才不會拿到新舊混搭的檔 -->
-<script type="module" src="js/app.js?v91"></script>
+<script type="module" src="js/app.js?v92"></script>
 </body>
 </html>

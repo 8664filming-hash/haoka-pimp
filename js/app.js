@@ -1,9 +1,9 @@
 // 好咖皮條客主程式 v90（v3 新設計：首頁五個房間 × 暮光色塊，外觀每人自選）。
 // 只透過 adapter.js 取得與寫入資料；資料、權限、RPC 與 v81 完全相同，換的是畫面與互動。
 // 設計稿：AI工作夾/1122_皮條客_樣張/皮條客_設計v3.html；功能對照：AI工作夾/1122_皮條客_v3備料/01_功能對照表.md
-import { createAdapter, CONFIG, AdapterError, hasKey, keyTag, tokenFrom, saveKey, safeUrl, RK, SCAN_LANES, SKINS } from './adapter.js?v91';   // ?v 跟 version.json 一起換（GitHub Pages 會快取 10 分鐘，不帶版本號會新舊混搭）
-import { makeDm } from './dm.js?v91';   // 私訊通道＋問答卡（sql/38）
-import { esc, H, D, URGENT_DAYS, fmtDate, fmtDay, fmtClock, relTime, fmtLeft, shortLeft, softBreak, splitAmount } from './util.js?v91';
+import { createAdapter, CONFIG, AdapterError, hasKey, keyTag, tokenFrom, saveKey, safeUrl, RK, SCAN_LANES, SKINS } from './adapter.js?v92';   // ?v 跟 version.json 一起換（GitHub Pages 會快取 10 分鐘，不帶版本號會新舊混搭）
+import { makeDm } from './dm.js?v92';   // 私訊通道＋問答卡（sql/38）
+import { esc, H, D, URGENT_DAYS, fmtDate, fmtDay, fmtClock, relTime, fmtLeft, shortLeft, softBreak, splitAmount } from './util.js?v92';
 
 const $ = s => document.querySelector(s);
 const LANES = [
@@ -398,14 +398,14 @@ function homePage() {
   return hello() + band + '<div class="rooms">' + room('active') + room('tender') + room('grant') + room('pitch') + room('watch') + '</div>' + rkStrip() + homeFoot();
 }
 function rkState() { return SCAN_LANES.some(scanning) ? 'think' : [...S.pend.values()].some(l => l.length) ? 'speak' : 'idle'; }
-const rkFace = (cls) => '<span class="rk' + (cls ? ' ' + cls : '') + '" data-st="' + rkState() + '" aria-hidden="true"><img alt="" src="icons/rouka.jpg?v91"></span>';
+const rkFace = (cls) => '<span class="rk' + (cls ? ' ' + cls : '') + '" data-st="' + rkState() + '" aria-hidden="true"><img alt="" src="icons/rouka.jpg?v92"></span>';
 function rkStrip() {
   const lasts = SCAN_LANES.map(k => lastScan(scanOf(k))).filter(Boolean), last = lasts.length ? Math.max(...lasts) : 0;
   const n = unreadReplies().length;
   const t = SCAN_LANES.some(scanning) ? '掃描中，掃完判讀過才會上看板' : n ? '有 ' + n + ' 則新回覆' : last ? (tnow() - last < D ? hm(last) : fmtDay(last)) + ' 掃過一輪，有事直接跟牠說' : '有事直接跟牠說';
   return '<div class="rks r3"><button class="rkm" type="button" data-act="open-chat">' + rkFace() + '<span class="tx"><b>肉咖</b><span>' + esc(t) + '</span></span><span class="ar" aria-hidden="true">›</span></button></div>';
 }
-const homeFoot = () => '<button class="skl" type="button" data-act="open-skin"><span>外觀</span><b>' + SKINS[S.skin] + '</b><span class="ar" aria-hidden="true">›</span></button><div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v91"><span>好咖皮條客 ' + esc(APP_V) + '</span></div>';
+const homeFoot = () => '<button class="skl" type="button" data-act="open-skin"><span>外觀</span><b>' + SKINS[S.skin] + '</b><span class="ar" aria-hidden="true">›</span></button><div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v92"><span>好咖皮條客 ' + esc(APP_V) + '</span></div>';
 
 // ---------------- 畫面：籃頁（房間頂只留名字、數量、狀態；其餘收進「說明」） ----------------
 function laneHead(k, n) {
