@@ -23,7 +23,7 @@
   --e-out:var(--ease-in);
 
   --bg:#FFF1CF;--surface:#FFFFFF;--surface-2:#FFE6A8;--ink:#2A1608;--ink-2:#5A3A1E;--ink-3:#6E5236;
-  --line:rgba(42,22,8,.10);--line-strong:rgba(42,22,8,.35);
+  --line:rgba(42,22,8,.10);--line-strong:rgba(42,22,8,.49);   /* v94：1px 框邊界對比 ≥ 3:1 */
   --accent:#FF4F9A;--accent-ink:#2A1608;--alert:#FF4F9A;--alert-ink:#2A1608;
   --ok:#1E8A4C;--warn:#B8400A;--bad:#C4123E;
   --sun:#FFC738;--sun2:#FF8A1F;--spot:#E07A1C;
@@ -48,7 +48,7 @@
 /* 1 暮光 */
 html[data-skin="1"]{
   --bg:#0E1020;--surface:#191C31;--surface-2:#22263F;--ink:#F3F1FA;--ink-2:#C4C3D8;--ink-3:#8E8FAD;
-  --line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.28);
+  --line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.35);   /* v94：1px 框邊界對比 ≥ 3:1 */
   --accent:#FFD166;--accent-ink:#1B1406;--alert:#FFD166;--alert-ink:#1B1406;
   --ok:#3DDC97;--warn:#FFB547;--bad:#FF6B6B;
   --gov:#4D8DFF;--grant:#2BD69A;--plan:#B57BFF;--run:#FF8A1F;--watch:#5FD3E8;
@@ -61,7 +61,7 @@ html[data-skin="1"]{
 /* 2 日炎豹紋：必須寫在 html[data-skin="2"]，否則官方 app.css 的夜拍變數會蓋過 :root，字會幾乎看不見 */
 html[data-skin="2"]{
   --bg:#FFF1CF;--surface:#FFFFFF;--surface-2:#FFE6A8;--ink:#2A1608;--ink-2:#5A3A1E;--ink-3:#6E5236;
-  --line:rgba(42,22,8,.10);--line-strong:rgba(42,22,8,.35);
+  --line:rgba(42,22,8,.10);--line-strong:rgba(42,22,8,.49);   /* v94：1px 框邊界對比 ≥ 3:1 */
   --accent:#FF4F9A;--accent-ink:#2A1608;--alert:#FF4F9A;--alert-ink:#2A1608;
   --ok:#1E8A4C;--warn:#B8400A;--bad:#C4123E;
   --sun:#FFC738;--sun2:#FF8A1F;--spot:#E07A1C;
@@ -79,7 +79,7 @@ html[data-skin="2"]{
 /* 3 標案時刻表 */
 html[data-skin="3"]{
   --bg:#0C0C0D;--surface:#161618;--surface-2:#202023;--ink:#F2EFE8;--ink-2:#BDB8AE;--ink-3:#8A867E;
-  --line:rgba(242,239,232,.10);--line-strong:rgba(242,239,232,.32);
+  --line:rgba(242,239,232,.10);--line-strong:rgba(242,239,232,.37);   /* v94：1px 框邊界對比 ≥ 3:1 */
   --accent:#FFB000;--accent-ink:#141006;--alert:#FFB000;--alert-ink:#141006;
   --ok:#4CD08A;--warn:#FFB000;--bad:#FF5A4E;
   --sun:#1C1C1F;--sun2:#2A2A2E;--spot:#FFB000;
@@ -166,7 +166,7 @@ html[data-skin="1"] #notice.note button{
 .hero .spots{position:absolute;inset:0;pointer-events:none;opacity:.55}
 .hero .row{display:flex;align-items:center;gap:6px;position:relative;z-index:2;flex-wrap:nowrap;background:var(--hero-plate,#FFFBF0);color:var(--hero-ink);border-radius:var(--r);padding:8px 10px}
 .hero h1{font-size:var(--fs-1);font-weight:800;flex:1;min-width:0;line-height:1.2}
-.hero .pill{min-height:36px;padding:0 10px;border-radius:var(--rs);background:rgba(42,22,8,.12);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;color:inherit;flex:none;white-space:nowrap}
+.hero .pill{min-height:44px;min-width:44px;justify-content:center;padding:0 10px;border-radius:var(--rs);background:rgba(42,22,8,.12);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;color:inherit;flex:none;white-space:nowrap}
 html[data-skin="1"] .hero .pill,html[data-skin="3"] .hero .pill{background:rgba(255,255,255,.12)}
 /* 頭像與話框成組置中、垂直對齊；光圈留白，避免切到或壓到標題列 */
 .stage{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;padding:22px 6px 20px;position:relative;z-index:1}
@@ -201,12 +201,12 @@ html[data-skin="1"] .next,html[data-skin="3"] .next{background:var(--surface-2);
 
 .desk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 16px}
 .desk .slot:nth-child(n+4){display:flex}
-.slot{background:var(--surface);border-radius:var(--r-card);padding:12px;text-align:left;min-height:118px;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(42,22,8,.08);color:var(--ink)}
+.slot{background:var(--surface);border-radius:var(--r-card);padding:12px;text-align:left;min-height:118px;display:flex;flex-direction:column;border:1px solid var(--line);box-shadow:none;color:var(--ink)}
 .slot .ttl{font-size:14px;font-weight:800;color:var(--c)}
 .slot .n{font-size:var(--fs-4);font-weight:800;margin-top:auto;line-height:1}
 .slot .n small{font-size:13px;margin-left:2px;font-weight:700}
 .slot .d{font-size:13px;color:var(--ink-3);font-weight:600}
-html[data-skin="1"] .slot,html[data-skin="3"] .slot{box-shadow:0 1px 0 rgba(255,255,255,.06)}
+/* v94：.slot 改 1px --line 框，三套外觀同一條規則 */
 
 .lane{margin:10px 16px 0;background:var(--surface);border-radius:var(--r-card);padding:4px 0;overflow:hidden}
 .it,.itcard{display:flex;gap:12px;align-items:center;padding:12px 14px;width:100%;text-align:left;min-height:64px;border-top:1px solid var(--line);background:transparent;color:var(--ink)}
@@ -240,7 +240,7 @@ html[data-skin="1"] .card .segs i,html[data-skin="3"] .card .segs i{background:r
 .bx{min-width:44px;min-height:44px;border-radius:var(--rs);color:var(--ink-2);font-weight:700;flex:none}
 
 .tabs2{display:flex;gap:6px;padding:4px 16px;margin-top:14px}
-.tabs2 button{flex:1;min-height:48px;border-radius:var(--rs);font-weight:800;font-size:14px;background:var(--surface);color:var(--ink-2)}
+.tabs2 button{flex:1;min-height:48px;padding:0 16px;white-space:nowrap;border-radius:var(--rs);font-weight:800;font-size:14px;background:var(--surface);color:var(--ink-2)}
 .tabs2 button[aria-pressed="true"]{background:var(--c,var(--ink));color:#fff}
 .roomhead{margin:10px 16px 0;border-radius:var(--r-card);padding:14px;display:flex;align-items:center;gap:12px;background:var(--c,var(--ink));color:#fff}
 .roomhead p{flex:1;font-size:15px;font-weight:600;color:#fff}
@@ -257,7 +257,7 @@ html[data-skin="1"] .card .segs i,html[data-skin="3"] .card .segs i{background:r
 .tap,.bq,.bp,.bm{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-btn);padding:0 16px;font-weight:700;transition:transform var(--dur-tap) var(--ease-out),background-color var(--dur-s) ease,color var(--dur-s) ease}
 .tap:active,.bq:active,.bp:active,.bm:active,.slot:active,.it:active,.card .cmain:active,.tab:active{transform:scale(.97)}
 .btn-p,.bp,.bm{background:var(--accent);color:var(--accent-ink)}
-.btn-s,.bq{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong);color:var(--ink)}
+.btn-s,.bq{background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink)}
 .btn-t,.bl{background:transparent;color:var(--ink-2);padding:0 10px;min-height:44px}
 .bl.purge,.bm.danger{color:var(--bad)}
 
@@ -451,3 +451,25 @@ html[data-skin="1"],html[data-skin="3"]{
 }
 
 .trk-mark{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:var(--r-btn);font-size:13px;font-weight:600;line-height:1.4;vertical-align:middle;background:var(--surface-2);color:var(--ink)}
+
+/* v94：肉咖右下浮動頭像（老大 11/30 定：每一頁都有）。手機放在底部分頁上方；寬螢幕分頁在頂部，就貼右下角。開了抽屜、面板或專案頁就收起來（專案頁有自己的 .pj-fab） */
+.rk-fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:31;width:52px;height:52px;padding:0;border:0;border-radius:var(--pill);background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line-strong);overflow:visible;cursor:pointer;transition:transform var(--dur-tap,120ms) var(--ease-out,ease-out)}
+.rk-fab:active{transform:scale(.97)}
+.rk-fab .rk,.rk-fab .facehost,.rk-fab .bot-face{display:block;width:52px;height:52px;overflow:visible;border-radius:0;background:transparent}
+.rk-fab .rk-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:var(--pill);background:var(--bad);box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+.rk-fab[hidden],html.lock .rk-fab,body.pix-proj-on .rk-fab{display:none}
+@media (prefers-reduced-motion:reduce){.rk-fab{transition:none}.rk-fab:active{transform:none}}
+#app{padding-bottom:calc(160px + env(safe-area-inset-bottom))}   /* v94：底部分頁＋浮動頭像，最後一列不被蓋住 */
+@media (min-width:900px){ .rk-fab{bottom:calc(24px + env(safe-area-inset-bottom))} #app{padding-bottom:96px} }
+
+/* v94：急件條不是跑馬燈，是溢出：恢復 flex，字太長就折兩行（皮皮 v93 第一輪 #9） */
+#hot .urgl{display:flex;align-items:center}
+#hot .urgl span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (min-width:900px){
+  /* v94：寬螢幕分頁在頂部，數字徽章放在字的右邊，不蓋字（#7） */
+  html #tabs .tab .tbdg{position:static;left:auto;top:auto;margin-left:2px}
+  /* v94：首頁拿掉分頁列下多的空白；狀態列、提示條、急件條跟內容一樣 880 寬（#8） */
+  html:has(.pix-preview) #app{padding-top:70px}
+  html[data-tab="today"] #top,html[data-tab="today"] #hot{max-width:880px;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
+  html[data-tab="today"] #notice{max-width:880px;margin-left:auto;margin-right:auto}
+}

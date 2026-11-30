@@ -404,7 +404,8 @@ function casesBox(aliases, title){
 function stuckBox(aliases){
   var list=myCases(aliases).filter(function(it){ return !!caseStuck(it); });
   var h='<section class="hm-sec" aria-label="卡住的事"><div class="hm-h"><h2>我卡住的</h2><small>'+(list.length?list.length+' 件':'目前沒有')+'</small></div>';
-  if(!list.length) return h+'<p class="hm-empty">沒有寫在你名下、正在卡住的事。</p></section>';
+  // v94：沒事收成一行（原則 12，高度不超過 46px）
+  if(!list.length) return '<section class="hm-sec hm-sec-line" aria-label="卡住的事"><h2>我卡住的</h2><small>目前沒有</small></section>';
   h+='<ul class="hm-cases">';
   list.forEach(function(it){
     var s=caseStep(it);
@@ -437,7 +438,7 @@ function foot(){
     '<button class="skl" type="button" data-tab="archive">封存'+(archN!==''?'<b>'+archN+'</b>':'')+'</button>'+
     '<button class="skl" type="button" data-act="open-skin"><span>外觀</span><b>'+esc(names[skin]||'')+'</b></button>'+
     '</div>'+
-    '<div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v93"><span>好咖皮條客・示範資料，不會寫入正式資料庫</span></div>';
+    '<div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v94"><span>好咖皮條客・示範資料，不會寫入正式資料庫</span></div>';
 }
 
 function helloLine(){

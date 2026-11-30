@@ -280,9 +280,9 @@ function stepCard(it,s,i,done){
   var you=canReport(it,s);
   var html='<article class="pj-srow'+(cur?' cur':'')+(checked?' did':'')+(s.status==='blocked'?' stuck':'')+'">';
   html+='<div class="pj-sline">';
-  html+='<button class="pj-check" type="button" data-pj="'+(you&&!checked?'step-done':'tog')+'" data-k="step-'+esc(key)+'" data-sk="'+esc(key)+'" aria-pressed="'+(checked?'true':'false')+'" aria-label="'+(checked?'已完成':'標成做好了')+'：'+esc(s.name||'未命名步驟')+'"'+(checked?' disabled':'')+'><i aria-hidden="true"></i></button>';
+  html+='<button class="pj-check" type="button" data-pj="'+(you&&!checked?'step-done':'tog')+'" data-k="step-'+esc(key)+'" data-sk="'+esc(key)+'" aria-pressed="'+(checked?'true':'false')+'" aria-label="'+(checked?'已完成':(s.status==='blocked'?'卡住':'標成做好了'))+'：'+esc(s.name||'未命名步驟')+'"'+(checked?' disabled':'')+'><i aria-hidden="true"></i></button>';
   html+='<button class="pj-smain" type="button" data-pj="tog" data-k="step-'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'">';
-  html+='<span class="pj-sname">'+esc(s.name||'未命名步驟')+'</span>';
+  html+='<span class="pj-sname">'+esc(s.name||'未命名步驟')+'</span>'+(s.status==='blocked'&&!checked?'<span class="pj-stuck-tag">卡住</span>':'');   // v94：卡住不只靠紅色，加文字章（皮皮 v93 第一輪 #1）
   html+=(s.owner?avHtml(s.owner,32):'<span class="pj-av pj-av-empty" title="還沒指定"></span>');
   html+='<span class="pj-sdue">'+(due?esc(fmtWhen(due)):'沒定期限')+'</span>';
   html+='</button></div>';
@@ -384,10 +384,9 @@ function filesRack(it){
   var h='<section class="pj-where"><p class="pj-kicker">檔案在哪</p>';
   if(path) h+=folderRow(path);
   files.forEach(function(f){
-    h+='<div class="pj-file">';
-    if(f.url) h+='<a href="'+esc(f.url)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a>';
-    else h+='<span>'+esc(f.name)+'</span>';
-    h+='<small>'+esc(f.kind)+'</small></div>';
+    // v94：有連結就整列可點、高 44（皮皮 v93 第一輪 #6）
+    if(f.url) h+='<a class="pj-file pj-file-a" href="'+esc(f.url)+'" target="_blank" rel="noopener"><span>'+esc(f.name)+'</span><small>'+esc(f.kind)+'</small></a>';
+    else h+='<div class="pj-file"><span>'+esc(f.name)+'</span><small>'+esc(f.kind)+'</small></div>';
   });
   return h+'</section>';
 }
@@ -599,11 +598,13 @@ function alertBar(it){
   }
   return parts.join('');
 }
+// v94：摘要卡負責人有小臉才放，沒有就只寫字，不留 32px 空位（皮皮 v93 第一輪 #11）
+function ownerFace(name){ var h=avHtml(name); return /xl-empty|pj-av-empty/.test(h)?'':h; }
 function ownerRow(it, ownerTxt){
   var lab=progressLabel(it), pct=progressPct(it);
   var canTrack=kindOf(it)!=='inbox';
   return '<div class="pj-ownerrow">'+
-    '<div class="pj-who">'+avHtml(ownerOf(it)||ownerTxt)+'<div><b>'+esc(ownerTxt)+'</b><small>負責人</small></div></div>'+
+    '<div class="pj-who">'+ownerFace(ownerOf(it)||ownerTxt)+'<div><b>'+esc(ownerTxt)+'</b><small>負責人</small></div></div>'+
     '<div class="pj-prog"><b>'+esc(lab)+'</b><span class="pj-bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="進度 '+esc(lab)+'"><i style="width:'+pct+'%"></i></span>'+
     (canTrack?'<button type="button" class="pj-trackbtn" data-pj="track">一鍵追蹤</button>':'')+
     '</div>'+

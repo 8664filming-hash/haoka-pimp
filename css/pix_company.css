@@ -1,5 +1,5 @@
 /* 預覽專用：全公司階段與人員總覽。不進正式版。 */
-.pix-ov{margin:8px 16px 0;background:var(--surface);border-radius:var(--r);padding:12px 12px 8px;color:var(--ink);box-shadow:0 1px 0 rgba(42,22,8,.08)}
+.pix-ov{margin:8px 16px 0;background:var(--surface);border-radius:var(--r);padding:12px 12px 8px;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .pix-ov h2{font-size:var(--fs-1);font-weight:800;margin:0 0 2px}
 .pix-ov .sub{font-size:13px;color:var(--ink-3);margin:0 0 10px}
 .pix-filters{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px}

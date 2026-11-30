@@ -2,12 +2,12 @@
 <html lang="zh-Hant" data-skin="2">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>步驟留言三個方向（預覽）</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/app.css?v93">
-<link rel="stylesheet" href="css/pix.css?v93">
-<link rel="stylesheet" href="css/pix_company.css?v93">
+<link rel="stylesheet" href="css/app.css?v94">
+<link rel="stylesheet" href="css/pix.css?v94">
+<link rel="stylesheet" href="css/pix_company.css?v94">
 <style>
 .cm-page{max-width:520px;margin:0 auto;padding:16px 16px 48px;background:var(--bg);color:var(--ink);min-height:100vh}
 .cm-page h1{font-size:22px;font-weight:800;margin:0 0 6px}
@@ -29,14 +29,15 @@
 .composer{display:flex;gap:8px;margin-top:8px}
 .composer input{flex:1;min-height:44px;border-radius:var(--rs);border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink)}
 .inline .msgc{margin-left:28px}
-.tl{border-left:2px solid var(--line);margin:8px 0 0 10px;padding:0}
+.tl{border-left:1px solid var(--line);margin:8px 0 0 10px;padding:0}
 .tl li{list-style:none;padding:0 0 14px 14px;position:relative}
-.tl li::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:var(--pill);background:var(--ink-3)}
+.tl li::before{content:"";position:absolute;left:-5.5px;top:6px;width:10px;height:10px;border-radius:var(--pill);background:var(--ink-3)}
 .tl li.note::before{background:#1E4D8C}
 .tl .when{font-size:13px;color:var(--ink-3)}
 .mark{font-size:13px;font-weight:800;color:#1E4D8C}
 @media(min-width:900px){ .cm-page{max-width:1180px} .cm-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px} }
 </style>
+<script>/* v93 鎖雙指放大（老大 12/01 06:02「二鎖」，做法同逐流 v257）：iOS 會忽略 user-scalable=no，所以再擋 gesture 事件與兩指以上的 touchmove；一指捲動、點按不受影響 */(function(){var no=function(e){e.preventDefault()};document.addEventListener('gesturestart',no,{passive:false});document.addEventListener('gesturechange',no,{passive:false});document.addEventListener('gestureend',no,{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
 </head>
 <body>
 <main class="cm-page">

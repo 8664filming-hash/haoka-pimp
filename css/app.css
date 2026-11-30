@@ -616,7 +616,7 @@ html[data-skin="3"] .bl.purge{color:var(--ink)}
 .opts{display:grid;gap:8px;margin-top:4px}
 .opt{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;border-radius:var(--rs);border:1px solid var(--line);background:var(--bg);font-size:15px;font-weight:600;line-height:1.4;text-align:left}
 .opt::before{content:"";flex:none;width:18px;height:18px;border-radius:var(--pill);border:2px solid var(--ink2)}
-.opt.multi::before{border-radius:4px}   /* 共用規則的例外（老大 12/01 06:38 定，皮皮轉述）：圓角只用 20／12／999，唯獨 18px 多選勾選框用 4px——12 會變圓、跟單選撞，0 太硬 */
+.opt.multi::before{border-radius:4px}   /* 共用規則的例外（老大 12/01 06:38 定，皮皮轉述）：圓角只用 20／12／999，唯獨 18px 多選勾選框用 4px，12 會變圓、跟單選撞，0 太硬 */
 .opt.on{background:var(--alert);color:var(--alertink);border-color:var(--alert)}
 .opt.on::before{border-color:var(--alertink);background:var(--alertink);box-shadow:inset 0 0 0 3px var(--alert)}
 .opt.unk{margin-top:8px;min-height:44px;font-size:14px;color:var(--ink2);border-style:dashed}
