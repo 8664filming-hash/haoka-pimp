@@ -438,7 +438,7 @@ function foot(){
     '<button class="skl" type="button" data-tab="archive">封存'+(archN!==''?'<b>'+archN+'</b>':'')+'</button>'+
     '<button class="skl" type="button" data-act="open-skin"><span>外觀</span><b>'+esc(names[skin]||'')+'</b></button>'+
     '</div>'+
-    '<div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v96"><span>好咖皮條客・示範資料，不會寫入正式資料庫</span></div>';
+    '<div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v97"><span>好咖皮條客・示範資料，不會寫入正式資料庫</span></div>';
 }
 
 function helloLine(){

@@ -91,6 +91,9 @@ html[data-skin="3"]{
   --panel:var(--surface);--panel2:var(--surface-2);--ink2:var(--ink-2);   /* v95：外觀 3 沒接舊變數，私訊卡、問答卡變成淺底淺字（官方 app.css 的 --panel:#f4f4f2），接回深色 */
   --num:"JetBrains Mono","Noto Sans Mono CJK TC","Noto Sans Mono",monospace;color-scheme:dark;
 }
+/* v97：外觀 3 的房間色接回自己的卡片色，手機淺色／深色模式同一個樣子（官方 app.css 淺色是近黑、深色是白板） */
+html[data-skin="3"] [data-b]{--bc:var(--surface-2);--bi:var(--ink)}
+html[data-skin="3"] .bhw .tog{border-color:var(--line-ctl)}
 
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs-0)/1.5 var(--txt);overflow-x:hidden;-webkit-font-smoothing:antialiased}
