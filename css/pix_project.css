@@ -122,6 +122,7 @@ body.pix-proj-on #app,body.pix-proj-on #tabs,body.pix-proj-on #scrim,body.pix-pr
 .pj-step h4{margin:2px 0 6px;font-size:16px}
 .pj-step p{margin:0;font-size:13px;color:var(--ink-2)}
 .pj-step .pj-sacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pj-report .pj-sacts{display:flex;flex-wrap:wrap;gap:8px}   /* v96：「記下卡住」和「取消」中間留 8px */
 .pj-step .pj-sacts button{min-height:36px;padding:0 10px;border:0;border-radius:var(--rs);background:var(--surface-2);color:var(--ink);font-weight:700;font-size:13px}
 .pj-field{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:13px;font-weight:700;color:var(--ink-2)}
 .pj-field input,.pj-field textarea,.pj-field select{

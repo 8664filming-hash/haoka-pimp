@@ -87,6 +87,7 @@ html[data-skin="3"]{
   --r-card:20px;--r-btn:999px;
   --toast-bg:#F2EFE8;--toast-ink:#0C0C0D;--toast-act:#8a5a00;--tab-on:#FFB000;
   --hero-ink:#F2EFE8;--hero-plate:#161618;--next-bg:#202023;--next-ink:#F2EFE8;--logo:invert(1);
+  --alertink:var(--alert-ink);--sig:var(--accent);--sigink:var(--accent-ink);--urg:var(--warn);   /* v96：跟 :root 一樣接舊變數，問答卡目前這題的小點、「新」標不再吃官方 app.css 的黑／白 */
   --panel:var(--surface);--panel2:var(--surface-2);--ink2:var(--ink-2);   /* v95：外觀 3 沒接舊變數，私訊卡、問答卡變成淺底淺字（官方 app.css 的 --panel:#f4f4f2），接回深色 */
   --num:"JetBrains Mono","Noto Sans Mono CJK TC","Noto Sans Mono",monospace;color-scheme:dark;
 }

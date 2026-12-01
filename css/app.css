@@ -611,7 +611,7 @@ html[data-skin="3"] .bl.purge{color:var(--ink)}
 .ask-dots i.ok{background:var(--ink2)}.ask-dots i.cur{background:var(--sig)}
 .ask-q{font-size:17px;font-weight:700;line-height:1.45;margin:4px 0 6px}
 .ask-q small{font-size:13px;font-weight:500;color:var(--ink2);margin-left:4px}
-.ask-bg{min-height:44px;padding:0 2px;font-size:13px;font-weight:700;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+.ask-bg{min-height:44px;min-width:44px;padding:0 2px;font-size:13px;font-weight:700;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
 .ask-note{font-size:14px;color:var(--ink2);line-height:1.6;margin:0 0 8px;padding:8px 10px;border-radius:var(--rs);background:var(--panel2)}
 .opts{display:grid;gap:8px;margin-top:4px}
 .opt{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;border-radius:var(--rs);border:1px solid var(--line);background:var(--bg);font-size:15px;font-weight:600;line-height:1.4;text-align:left}
