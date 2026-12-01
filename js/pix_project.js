@@ -292,7 +292,7 @@ function stepCard(it,s,i,done){
     html+='<button type="button" class="pj-stuck" data-pj="step-stuck" data-sk="'+esc(key)+'">卡住了</button>';
     if(state.stuckKey===key){
       html+='<label class="pj-field pj-stuckbox">一句原因（可以留白）<input id="pj-stuck" maxlength="80" placeholder="例如：等用印"></label>';
-      html+='<div class="pj-sacts"><button type="button" class="pj-save" data-pj="stuck-send" data-sk="'+esc(key)+'">送出</button><button type="button" class="pj-cancel" data-pj="stuck-cancel">取消</button></div>';
+      html+='<div class="pj-sacts"><button type="button" class="pj-save" data-pj="stuck-send" data-sk="'+esc(key)+'">記下卡住</button><button type="button" class="pj-cancel" data-pj="stuck-cancel">取消</button></div>';
     }
     html+='</div>';
   }
@@ -414,7 +414,7 @@ function basicView(it){
       kv('截標或送件', it.deadline?fmtWhen(it.deadline)+(it.deadlineApprox?'（約）':'')+(it.deadlineText?' · '+it.deadlineText:''): (it.deadlineText||'沒寫截止日'))+
       kv('交付日', fmtWhen(it.deliveryAt||MOCK.delivery[it.id])||'還沒寫')+
       '</dl>';
-    html+='<details style="margin-top:8px"><summary style="min-height:44px;font-weight:800;cursor:pointer">更多</summary><dl class="pj-kv">'+
+    html+='<details style="margin-top:8px"><summary style="min-height:44px;font-weight:800;cursor:pointer">看全部欄位</summary><dl class="pj-kv">'+
       kv('案號',it.caseNo||'沒有')+kv('招標方式',it.tenderMethod||'沒有')+kv('押標金',it.bidBond||'沒有')+
       kv('履約期限',it.performancePeriod||'沒有')+kv('資格門檻',it.qualification||'沒有')+
       '</dl></details>';

@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>步驟留言三個方向（預覽）</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/app.css?v94">
-<link rel="stylesheet" href="css/pix.css?v94">
-<link rel="stylesheet" href="css/pix_company.css?v94">
+<link rel="stylesheet" href="css/app.css?v95">
+<link rel="stylesheet" href="css/pix.css?v95">
+<link rel="stylesheet" href="css/pix_company.css?v95">
 <style>
 .cm-page{max-width:520px;margin:0 auto;padding:16px 16px 48px;background:var(--bg);color:var(--ink);min-height:100vh}
 .cm-page h1{font-size:22px;font-weight:800;margin:0 0 6px}
 .cm-lead{font-size:14px;color:var(--ink-2);margin:0 0 16px;line-height:1.5}
 .cm-back{display:inline-flex;min-height:44px;align-items:center;font-weight:700;color:var(--ink)}
-.cm-dir{background:var(--surface);border-radius:var(--r);padding:14px;margin:0 0 20px;box-shadow:0 1px 0 rgba(42,22,8,.08)}
+.cm-dir{background:var(--surface);border-radius:var(--r);padding:14px;margin:0 0 20px;border:1px solid var(--line);box-shadow:none}
 .cm-dir h2{font-size:16px;margin:0 0 4px}
 .cm-why{font-size:13px;color:var(--ink-2);margin:0 0 12px;line-height:1.5}
 .tag-note{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:var(--pill);background:#1E4D8C;color:#fff;font-size:13px;font-weight:800}
 .tag-rk{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:var(--pill);background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:800}
 .step{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 0;border-top:1px solid var(--line)}
 .step b{flex:1;font-size:15px}
-.bubn{position:relative;min-width:44px;min-height:44px;border-radius:var(--pill);background:var(--surface-2);font-weight:800}
+.bubn{position:relative;min-width:44px;min-height:44px;border-radius:var(--pill);background:var(--surface-2);font-weight:800;display:inline-grid;place-items:center}
 .bubn .dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:var(--pill);background:var(--alert)}
 .sheet{border-top:1px solid var(--line);padding:10px 0 0;margin-top:4px}
 .msgc{background:var(--surface-2);border-radius:var(--rs);padding:8px 10px;margin:0 0 8px}
@@ -50,11 +50,11 @@
     <h2>A. 步驟旁的小泡泡</h2>
     <p class="cm-why">理由：進度表還是主畫面，留言不搶位置；要看或要留再點開，適合步驟很多的案子。</p>
     <p><span class="tag-note">步驟留言</span>　<span class="tag-rk">跟肉咖說</span></p>
-    <div class="step"><b>撰寫計畫書</b><button class="bubn" type="button" aria-label="這一開有 2 則留言，有新留言">2<span class="dot"></span></button></div>
+    <div class="step"><b>撰寫計畫書</b><button class="bubn" type="button" aria-label="這一步有 2 則留言，有新留言">2<span class="dot"></span></button></div>
     <div class="sheet">
       <div class="msgc"><small>示範操作 · 今天 14:10</small><p>第三章大綱先看這版，場次表還要補。</p></div>
       <div class="msgc"><small>Louis · 今天 14:32 · 新</small><p>場次我下午補，先不要送審。</p></div>
-      <div class="composer"><input placeholder="對「撰寫計畫書」留言" disabled><button class="bm" type="button">送出</button></div>
+      <div class="composer"><input placeholder="對「撰寫計畫書」留言" disabled><button class="bm" type="button">留言</button></div>
     </div>
     <div class="step"><b>用印送件</b><button class="bubn" type="button" aria-label="沒有留言">0</button></div>
   </section>

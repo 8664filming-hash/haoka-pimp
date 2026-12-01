@@ -23,7 +23,7 @@
   --e-out:var(--ease-in);
 
   --bg:#FFF1CF;--surface:#FFFFFF;--surface-2:#FFE6A8;--ink:#2A1608;--ink-2:#5A3A1E;--ink-3:#6E5236;
-  --line:rgba(42,22,8,.10);--line-strong:rgba(42,22,8,.49);   /* v94：1px 框邊界對比 ≥ 3:1 */
+  --line:rgba(42,22,8,.10);--line-strong:rgba(42,22,8,.35);--line-ctl:rgba(42,22,8,.49);   /* v95：--line-strong 退回 v93；--line-ctl 只給控制項的框，邊界對比 ≥ 3:1 */
   --accent:#FF4F9A;--accent-ink:#2A1608;--alert:#FF4F9A;--alert-ink:#2A1608;
   --ok:#1E8A4C;--warn:#B8400A;--bad:#C4123E;
   --sun:#FFC738;--sun2:#FF8A1F;--spot:#E07A1C;
@@ -48,7 +48,7 @@
 /* 1 暮光 */
 html[data-skin="1"]{
   --bg:#0E1020;--surface:#191C31;--surface-2:#22263F;--ink:#F3F1FA;--ink-2:#C4C3D8;--ink-3:#8E8FAD;
-  --line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.35);   /* v94：1px 框邊界對比 ≥ 3:1 */
+  --line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.28);--line-ctl:rgba(255,255,255,.35);   /* v95：--line-strong 退回 v93；--line-ctl 只給控制項的框，邊界對比 ≥ 3:1 */
   --accent:#FFD166;--accent-ink:#1B1406;--alert:#FFD166;--alert-ink:#1B1406;
   --ok:#3DDC97;--warn:#FFB547;--bad:#FF6B6B;
   --gov:#4D8DFF;--grant:#2BD69A;--plan:#B57BFF;--run:#FF8A1F;--watch:#5FD3E8;
@@ -61,7 +61,7 @@ html[data-skin="1"]{
 /* 2 日炎豹紋：必須寫在 html[data-skin="2"]，否則官方 app.css 的夜拍變數會蓋過 :root，字會幾乎看不見 */
 html[data-skin="2"]{
   --bg:#FFF1CF;--surface:#FFFFFF;--surface-2:#FFE6A8;--ink:#2A1608;--ink-2:#5A3A1E;--ink-3:#6E5236;
-  --line:rgba(42,22,8,.10);--line-strong:rgba(42,22,8,.49);   /* v94：1px 框邊界對比 ≥ 3:1 */
+  --line:rgba(42,22,8,.10);--line-strong:rgba(42,22,8,.35);--line-ctl:rgba(42,22,8,.49);   /* v95：--line-strong 退回 v93；--line-ctl 只給控制項的框，邊界對比 ≥ 3:1 */
   --accent:#FF4F9A;--accent-ink:#2A1608;--alert:#FF4F9A;--alert-ink:#2A1608;
   --ok:#1E8A4C;--warn:#B8400A;--bad:#C4123E;
   --sun:#FFC738;--sun2:#FF8A1F;--spot:#E07A1C;
@@ -79,7 +79,7 @@ html[data-skin="2"]{
 /* 3 標案時刻表 */
 html[data-skin="3"]{
   --bg:#0C0C0D;--surface:#161618;--surface-2:#202023;--ink:#F2EFE8;--ink-2:#BDB8AE;--ink-3:#8A867E;
-  --line:rgba(242,239,232,.10);--line-strong:rgba(242,239,232,.37);   /* v94：1px 框邊界對比 ≥ 3:1 */
+  --line:rgba(242,239,232,.10);--line-strong:rgba(242,239,232,.32);--line-ctl:rgba(242,239,232,.37);   /* v95：--line-strong 退回 v93；--line-ctl 只給控制項的框，邊界對比 ≥ 3:1 */
   --accent:#FFB000;--accent-ink:#141006;--alert:#FFB000;--alert-ink:#141006;
   --ok:#4CD08A;--warn:#FFB000;--bad:#FF5A4E;
   --sun:#1C1C1F;--sun2:#2A2A2E;--spot:#FFB000;
@@ -87,6 +87,7 @@ html[data-skin="3"]{
   --r-card:20px;--r-btn:999px;
   --toast-bg:#F2EFE8;--toast-ink:#0C0C0D;--toast-act:#8a5a00;--tab-on:#FFB000;
   --hero-ink:#F2EFE8;--hero-plate:#161618;--next-bg:#202023;--next-ink:#F2EFE8;--logo:invert(1);
+  --panel:var(--surface);--panel2:var(--surface-2);--ink2:var(--ink-2);   /* v95：外觀 3 沒接舊變數，私訊卡、問答卡變成淺底淺字（官方 app.css 的 --panel:#f4f4f2），接回深色 */
   --num:"JetBrains Mono","Noto Sans Mono CJK TC","Noto Sans Mono",monospace;color-scheme:dark;
 }
 
@@ -109,7 +110,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .pix-preview a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 4px}   /* v93：觸控目標至少 44px（ui_check B3），用負邊距讓橫條高度不變 */
 #top .tmeta{display:flex;align-items:center;gap:10px;font-size:var(--fs-sm);color:var(--ink-3);min-height:28px}
 #top .tmeta .conn{display:inline-flex;align-items:center;gap:6px}
-#top .lk{margin-left:auto;min-height:44px;min-width:44px;padding:0 10px;border-radius:var(--rs);font-weight:700;color:var(--ink);background:var(--surface)}
+#top .lk{margin-left:auto;min-height:44px;min-width:44px;padding:0 10px;border-radius:var(--rs);font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--line-ctl)}   /* v95：按鈕底對頁底只有 1.1:1，補控制項框 */
 #hot{padding:0 16px}
 #hot:empty{display:none}
 .urgl{display:block;margin-top:8px;min-height:44px;border-radius:var(--rs);background:var(--accent);color:var(--accent-ink);padding:8px 12px;font-weight:700}
@@ -120,7 +121,7 @@ html #notice.note,
 html .note{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   background:var(--surface);color:var(--ink);
-  border:1px solid var(--line-strong);
+  border:1px solid var(--line);   /* v95：資訊條照卡片用 --line（00 §2-3） */
   font-weight:600;
 }
 html #notice button,
@@ -257,7 +258,7 @@ html[data-skin="1"] .card .segs i,html[data-skin="3"] .card .segs i{background:r
 .tap,.bq,.bp,.bm{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-btn);padding:0 16px;font-weight:700;transition:transform var(--dur-tap) var(--ease-out),background-color var(--dur-s) ease,color var(--dur-s) ease}
 .tap:active,.bq:active,.bp:active,.bm:active,.slot:active,.it:active,.card .cmain:active,.tab:active{transform:scale(.97)}
 .btn-p,.bp,.bm{background:var(--accent);color:var(--accent-ink)}
-.btn-s,.bq{background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink)}
+.btn-s,.bq{background:transparent;box-shadow:inset 0 0 0 1px var(--line-ctl);color:var(--ink)}
 .btn-t,.bl{background:transparent;color:var(--ink-2);padding:0 10px;min-height:44px}
 .bl.purge,.bm.danger{color:var(--bad)}
 
@@ -268,7 +269,7 @@ html[data-skin="1"] .card .segs i,html[data-skin="3"] .card .segs i{background:r
 @keyframes sk{to{background-position:-200% 0}}
 
 .home-foot{margin:22px 16px 8px;display:grid;gap:8px}
-.skl,.footlink{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:var(--r);background:var(--surface);font-weight:700;width:100%;text-align:left}
+.skl,.footlink{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:var(--r);background:var(--surface);font-weight:700;width:100%;text-align:left;border:1px solid var(--line-ctl)}   /* v95：補控制項框，邊界對比 ≥ 3:1 */
 .skl b{margin-left:auto;color:var(--ink-3);font-weight:700}
 .foot{display:flex;align-items:center;gap:8px;padding:8px 4px 20px;color:var(--ink-3);font-size:13px}
 .foot img{height:24px;filter:var(--logo)}
@@ -293,7 +294,7 @@ html[data-skin="1"] .card .segs i,html[data-skin="3"] .card .segs i{background:r
 .dl{background:var(--sheet-bg);color:var(--ink);border-radius:var(--r);padding:20px}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,16px);opacity:0;background:var(--toast-bg);color:var(--toast-ink);border-radius:var(--rs);padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;font-size:15px;max-width:calc(100% - 32px);width:max-content;pointer-events:none;overflow:hidden}
 #toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-#toast button{min-height:40px;color:var(--toast-act);padding:0 12px;font-weight:700}
+#toast button{min-height:44px;color:var(--toast-act);padding:0 12px;font-weight:700}
 #toast.bad{background:var(--bad);color:#fff}
 #toast.u10::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:currentColor;opacity:.6;transform-origin:left;animation:pixUndo 10s linear forwards;pointer-events:none}
 @keyframes pixUndo{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -473,3 +474,6 @@ html[data-skin="1"],html[data-skin="3"]{
   html[data-tab="today"] #top,html[data-tab="today"] #hot{max-width:880px;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
   html[data-tab="today"] #notice{max-width:880px;margin-left:auto;margin-right:auto}
 }
+
+/* v95：手機提示條放到肉咖浮動頭像上面（84＋52＋12），不再壓到它；寬螢幕維持 32px（皮皮 v94 #1） */
+@media (max-width:899px){ #toast{bottom:calc(84px + 52px + 12px + env(safe-area-inset-bottom))} }

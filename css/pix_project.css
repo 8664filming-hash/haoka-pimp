@@ -105,7 +105,7 @@ body.pix-proj-on #app,body.pix-proj-on #tabs,body.pix-proj-on #scrim,body.pix-pr
 .pj-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pj-acts button,.pj-editbtn,.pj-add,.pj-save,.pj-cancel{
   min-height:44px;padding:0 16px;border:0;border-radius:var(--r-btn);font-weight:700;font-size:15px;
-  background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong);
+  background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-ctl);
   transition:transform var(--dur-tap) var(--ease-out);
 }
 .pj-acts button:active,.pj-editbtn:active,.pj-add:active,.pj-save:active,.pj-cancel:active{transform:scale(.97)}
@@ -125,7 +125,7 @@ body.pix-proj-on #app,body.pix-proj-on #tabs,body.pix-proj-on #scrim,body.pix-pr
 .pj-step .pj-sacts button{min-height:36px;padding:0 10px;border:0;border-radius:var(--rs);background:var(--surface-2);color:var(--ink);font-weight:700;font-size:13px}
 .pj-field{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:13px;font-weight:700;color:var(--ink-2)}
 .pj-field input,.pj-field textarea,.pj-field select{
-  min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-btn);padding:8px 16px;
+  min-height:44px;border:1px solid var(--line-ctl);border-radius:var(--r-btn);padding:8px 16px;
   background:var(--bg);color:var(--ink);font:inherit;font-weight:500;font-size:16px;
 }
 .pj-field textarea{min-height:88px;resize:vertical}
@@ -146,13 +146,13 @@ a.pj-file-a span{font-weight:700;text-decoration:underline;text-underline-offset
 .pj-file small{margin-left:auto;color:var(--ink-3);font-size:13px}
 .pj-path{display:flex;align-items:center;gap:8px;min-height:36px;margin:8px 0 0;min-width:0}
 .pj-path-t{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pj-copy{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-btn);background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong);font-weight:700;font-size:15px;transition:transform var(--dur-tap) var(--ease-out)}
+.pj-copy{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-btn);background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-ctl);font-weight:700;font-size:15px;transition:transform var(--dur-tap) var(--ease-out)}
 .pj-copy:active{transform:scale(.97)}
 .pj-ev{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.4}
 .pj-ev:first-child{border-top:0}
 .pj-ev time{flex:none;color:var(--ink-3);font-weight:700;width:4.5em}
 .pj-empty{margin:0;padding:8px 0;color:var(--ink-2);font-size:14px}
-.pj-morebtn{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:var(--r-btn);background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong);font-weight:700}
+.pj-morebtn{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:var(--r-btn);background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-ctl);font-weight:700}
 .pj-foot-acts{
   flex:none;display:flex;gap:8px;align-items:center;
   padding:8px 16px calc(10px + env(safe-area-inset-bottom));
@@ -161,7 +161,7 @@ a.pj-file-a span{font-weight:700;text-decoration:underline;text-underline-offset
 }
 .pj-foot-acts button{min-height:44px;border:0;border-radius:var(--r-btn);font-weight:700;font-size:15px;padding:0 16px;transition:transform var(--dur-tap) var(--ease-out)}
 .pj-foot-acts button:active{transform:scale(.97)}
-.pj-foot-acts .pj-no{background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--ink);flex:none}
+.pj-foot-acts .pj-no{background:transparent;box-shadow:inset 0 0 0 1px var(--line-ctl);color:var(--ink);flex:none}
 .pj-foot-acts .pj-yes{background:var(--accent);color:var(--accent-ink);flex:none;font-weight:800}
 .pj-fab{
   position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));
@@ -181,7 +181,7 @@ a.pj-file-a span{font-weight:700;text-decoration:underline;text-underline-offset
 .pj-chat .pj-top{flex:none}
 .pj-chat .msgs{flex:1;overflow:auto;padding:12px 16px 16px}
 .pj-chat .cmp{flex:none;display:flex;gap:8px;padding:8px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bar-bg,var(--surface))}
-.pj-chat .cmp textarea{flex:1;min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-btn);padding:10px 16px;font:inherit;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+.pj-chat .cmp textarea{flex:1;min-height:44px;border:1px solid var(--line-ctl);border-radius:var(--r-btn);padding:10px 16px;font:inherit;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
 .pj-chat .cmp button{min-height:44px;padding:0 16px;border:0;border-radius:var(--r-btn);background:var(--accent);color:var(--accent-ink);font-weight:800;transition:transform var(--dur-tap) var(--ease-out)}
 .pj-chat .cmp button:active{transform:scale(.97)}
 @media (min-width:900px){
@@ -211,7 +211,7 @@ a.pj-file-a span{font-weight:700;text-decoration:underline;text-underline-offset
 .pj-prog{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .pj-trackbtn{
   flex:none;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-btn);
-  background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong);
+  background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-ctl);
   font-weight:700;font-size:15px;white-space:nowrap;
   transition:transform var(--dur-tap) var(--ease-out);
 }
@@ -249,7 +249,7 @@ a.pj-file-a span{font-weight:700;text-decoration:underline;text-underline-offset
 }
 .pj-report .pj-ok:active,.pj-report .pj-stuck:active{transform:scale(.97)}
 .pj-report .pj-ok{background:var(--accent);color:var(--accent-ink);font-weight:800}
-.pj-report .pj-stuck{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.pj-report .pj-stuck{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-ctl)}
 .pj-stuckbox{flex:1 1 100%;margin:0}
 .pj-sdet{padding:0 12px 12px}
 .pj-scan,.pj-found{
