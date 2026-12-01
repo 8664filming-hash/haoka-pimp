@@ -243,6 +243,19 @@ function dueLeft(ms){
   return '剩 ' + Math.round(n/864e5) + ' 天';
 }
 
+/* v99：截止大字（外觀 3 的「剩幾天」搬進共同結構，老大 12/01）。數字跟 dueLeft 同一套算法，首頁與人物卡不會對不起來 */
+function dueBig(ms){
+  var n=ms-now(), abs=Math.abs(n);
+  if(n<=0) return abs<864e5 ? ['到','期'] : [String(Math.round(abs/864e5)),'天前'];
+  if(n<3600e3) return ['<1','小時後'];
+  if(n<864e5) return [String(Math.round(n/3600e3)),'小時後'];
+  return [String(Math.round(n/864e5)),'天後'];
+}
+function dueBadge(ms){
+  var b=dueBig(ms), left=ms-now();
+  return '<span class="day hm-day'+(left<=0?' late':left<=3*864e5?' hot':'')+'" aria-hidden="true"><b class="num">'+esc(b[0])+'</b><span>'+b[1]+'</span></span>';
+}
+
 function evColor(ev){ return (ev.caseId&&CASE_COLOR[ev.caseId])||'#6B4E31'; }
 function evLabel(title){ return String(title||'').replace(/[@＠][^\s@＠/｜|，,、]+/g,'').replace(/\s+/g,' ').trim(); }
 
@@ -315,8 +328,10 @@ function dueBox(aliases){
     h+='<li class="hm-due-i'+(late?' late':'')+'" style="--ev:'+evColor(ev)+'">';
     if(ev.caseId) h+='<button type="button" class="hm-go" data-hm="open" data-id="'+esc(ev.caseId)+'">';
     else h+='<div class="hm-go">';
-    h+='<span class="hm-due-t">'+esc(evLabel(ev.title))+'</span>';
-    h+='<span class="hm-due-d"><b>'+esc(fmtWhen(ev.start))+'</b><i>'+esc(dueLeft(ev.start))+'</i></span>';
+    h+=dueBadge(ev.start);
+    h+='<span class="hm-due-x"><span class="hm-due-t">'+esc(evLabel(ev.title))+'</span>';
+    /* 沒過期的「剩 N 天」已經是左邊大字，這裡只留給讀屏；過期的照樣寫出來 */
+    h+='<span class="hm-due-d"><b>'+esc(fmtWhen(ev.start))+'</b><i'+(late?'':' class="vh"')+'>'+esc(dueLeft(ev.start))+'</i></span></span>';
     h+=(ev.caseId?'</button>':'</div>')+'</li>';
   });
   return h+'</ul></section>';
@@ -418,6 +433,40 @@ function stuckBox(aliases){
   return h+'</ul></section>';
 }
 
+/* v99：肉咖說話列（外觀 1 的說話列搬進共同結構，老大 12/01「說話列看肉咖回覆」）。
+   只放跟登入者有關的回覆：回他問的，或他負責的案子。未讀的先；已讀的留 3 天；都沒有就整列不放。 */
+var SAY_KEEP=3*864e5, sayTarget=null;
+function sayPick(){
+  var a=A(); if(!a||!a.replies) return null;
+  var als=meAliases(), mine={};
+  myCases(als).forEach(function(it){ mine[it.id]=1; });
+  var list=a.replies().filter(function(r){
+    if(r.itemId && !a.get(r.itemId)) return false;
+    if(!(r.asker?nameMatch(r.asker,als):(r.itemId&&mine[r.itemId]))) return false;
+    return r.unread || now()-(r.createdAt||0)<SAY_KEEP;
+  });
+  list.sort(function(x,y){ return (y.unread-x.unread) || ((y.createdAt||0)-(x.createdAt||0)); });
+  return list.length?{m:list[0],n:list.filter(function(r){return r.unread;}).length}:null;
+}
+function sayInner(){
+  var p=sayPick(), a=A();
+  sayTarget=p?p.m.itemId:null;
+  if(!p) return '';
+  var m=p.m, it=m.itemId?a.get(m.itemId):null, from=it?(it.shortTitle||it.title):'大聊天';
+  return '<button type="button" class="hm-say" data-hm="say">'+a.rkFace('',40)+
+    '<span class="hm-say-x"><span class="hm-say-h"><b>肉咖</b>'+(p.n?'<em>'+p.n+' 則新回覆</em>':'')+
+    '<small data-rel="'+Number(m.createdAt||0)+'">'+esc(a.relTime(m.createdAt,now()))+'</small></span>'+
+    '<span class="hm-say-t">'+esc(m.body)+'</span><span class="hm-say-f">'+esc(from)+'</span></span></button>';
+}
+function sayBox(){ return '<div id="hm-say">'+sayInner()+'</div>'; }
+/* 訊息到了或讀過了，只換這一列，不重畫整頁；正在按這一列時焦點要留住 */
+function sayRefresh(){
+  var box=document.getElementById('hm-say'), a=A(); if(!box||!a||!a.mountFaces) return;
+  var had=box.contains(document.activeElement);
+  box.innerHTML=sayInner(); a.mountFaces(box);
+  if(had){ var b=box.querySelector('button'); if(b) b.focus({preventScroll:true}); }
+}
+
 function scheduleStack(aliases, opts){
   opts=opts||{};
   return dueBox(aliases)+ganttBox(aliases)+todayBox(aliases, opts.expandToday!==false);
@@ -438,7 +487,7 @@ function foot(){
     '<button class="skl" type="button" data-tab="archive">封存'+(archN!==''?'<b>'+archN+'</b>':'')+'</button>'+
     '<button class="skl" type="button" data-act="open-skin"><span>外觀</span><b>'+esc(names[skin]||'')+'</b></button>'+
     '</div>'+
-    '<div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v98"><span>好咖皮條客・示範資料，不會寫入正式資料庫</span></div>';
+    '<div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v99"><span>好咖皮條客・示範資料，不會寫入正式資料庫</span></div>';
 }
 
 function helloLine(){
@@ -496,7 +545,7 @@ function personPage(name){
 
 function minePage(){
   var als=meAliases();
-  return toggleHTML('mine')+helloLine()+scheduleStack(als, {expandToday:true})+casesBox(als,'我負責的')+stuckBox(als)+foot();
+  return toggleHTML('mine')+helloLine()+sayBox()+scheduleStack(als, {expandToday:true})+casesBox(als,'我負責的')+stuckBox(als)+foot();
 }
 
 function page(){
@@ -539,6 +588,12 @@ function onHm(e){
     HS.moreToday=!HS.moreToday;
     e.preventDefault(); render(); return;
   }
+  if(act==='say'){
+    e.preventDefault();
+    if(sayTarget&&window.__pixProj&&window.__pixProj.openChat) window.__pixProj.openChat(sayTarget);
+    else if(A()&&A().openChat) A().openChat();
+    return;
+  }
   if(act==='open'){
     var id=el.dataset.id;
     e.preventDefault();
@@ -551,6 +606,6 @@ function onHm(e){
 document.addEventListener('click', onHm);
 window.__pixHome={
   page:page, state:function(){return HS;}, set:function(p){ Object.assign(HS,p||{}); },
-  cal:cal, meAliases:meAliases
+  cal:cal, meAliases:meAliases, say:sayRefresh
 };
 })();

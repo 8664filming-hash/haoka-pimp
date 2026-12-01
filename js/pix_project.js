@@ -968,7 +968,9 @@ function onPj(e){
     toast('已留言給同事（只留在這次預覽）');
     paint(); return;
   }
-  if(act==='chat'){ state.chat=true; state.menu=false; if(A()&&A().ensureMsgs) A().ensureMsgs(it.id); paint();
+  if(act==='chat'){ state.chat=true; state.menu=false; if(A()&&A().ensureMsgs) A().ensureMsgs(it.id);
+    if(A()&&A().markSeen) A().markSeen(it.id);   /* v99：打開就算讀過，首頁說話列與紅點才會收掉 */
+    paint();
     setTimeout(function(){ var t=document.getElementById('pj-chat-input'); if(t) t.focus(); },30); return; }
   if(act==='chat-back'){ state.chat=false; paint(); return; }
   if(act==='chat-send'){
@@ -1121,5 +1123,10 @@ var tries=0, itv=setInterval(function(){
   if(++tries>80) clearInterval(itv);
 }, 100);
 
-window.__pixProj={ open:openProj, close:closeProj, refresh:paint, state:function(){return state;} };
+/* v99：從首頁說話列直接進這一案的對話 */
+function openChatOf(id){
+  openProj(id); if(state.id!==id) return;
+  state.chat=true; if(A()&&A().markSeen) A().markSeen(id); paint();
+}
+window.__pixProj={ open:openProj, openChat:openChatOf, close:closeProj, refresh:paint, state:function(){return state;} };
 })();

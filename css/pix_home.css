@@ -42,10 +42,11 @@
 .hm-cases > .hm-case:first-child{border-top:0}
 .hm-due-i{padding:0}   /* v93：拿掉單側色條（共用規則，老大 12/01 06:02） */
 .hm-due-i .hm-go{display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;min-height:60px}
-.hm-due-t{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.35}
-.hm-due-d{flex:none;text-align:right}
-.hm-due-d b{display:block;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hm-due-d i{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--ink-2)}
+.hm-due-t{font-weight:700;overflow-wrap:anywhere;font-size:15px;line-height:1.35}
+.hm-due-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}   /* v99：左邊大字，右邊標題在上、日期在下 */
+.hm-due-d{display:flex;flex-wrap:wrap;gap:0 8px}
+.hm-due-d b{font-size:13px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm-due-d i{font-style:normal;font-size:13px;font-weight:600;color:var(--ink-2)}
 .hm-due-i.late .hm-due-d i{color:var(--bad);font-weight:700}
 
 .hm-gantt{display:flex;flex-direction:column;gap:8px}
@@ -133,3 +134,29 @@ button.hm-bar{min-height:44px}
 .hm-sec.hm-sec-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;min-height:0}
 .hm-sec.hm-sec-line h2{margin:0;font-size:15px;line-height:24px}
 .hm-sec.hm-sec-line small{font-size:13px;font-weight:600;color:var(--ink-3);line-height:24px}
+
+/* v99：截止大字，首頁最大的字（老大 12/01：大字看截止）。沿用卡片的 .day 色塊，只把數字放大 */
+.hm-day{width:72px;min-width:72px;box-sizing:border-box;padding:8px 4px}
+.hm-day b{font-size:var(--fs-3);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm-day span{margin-top:4px;line-height:1.2}
+.hm-day.late{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+
+/* v99：肉咖說話列（老大 12/01：說話列看肉咖回覆）。沒有回覆時 #hm-say 是空的，不佔高度 */
+.hm-say{
+  display:flex;align-items:flex-start;gap:12px;width:calc(100% - 32px);min-height:60px;
+  margin:0 16px 16px;padding:12px 16px;box-sizing:border-box;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line-ctl);border-radius:var(--r-card);
+  font:inherit;text-align:left;cursor:pointer;
+  transition:transform var(--dur-tap) var(--ease-out);
+}
+.hm-say:active{transform:scale(.97)}
+.hm-say .rk,.hm-say .facehost,.hm-say .bot-face{display:block;flex:none;width:40px;height:40px;border-radius:0;background:transparent;overflow:visible}
+.hm-say-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hm-say-h{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:13px;line-height:1.5}
+.hm-say-h b{font-size:15px;font-weight:800}
+.hm-say-h em{font-style:normal;font-weight:700;padding:0 8px;border-radius:var(--pill);background:var(--accent);color:var(--accent-ink)}
+.hm-say-h small{margin-left:auto;font-size:13px;font-weight:600;color:var(--ink-2)}
+.hm-say-t{font-size:15px;line-height:1.5;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hm-say-f{font-size:13px;font-weight:600;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:900px){ .hm-say{display:flex;max-width:880px;margin-left:auto;margin-right:auto} }
+@media (prefers-reduced-motion:reduce){ .hm-say{transition:none} .hm-say:active{transform:none} }
