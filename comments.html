@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant" data-skin="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>步驟留言三個方向（預覽）</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/app.css?v99">
+<link rel="stylesheet" href="css/pix.css?v99">
+<link rel="stylesheet" href="css/pix_company.css?v99">
+<style>
+.cm-page{max-width:520px;margin:0 auto;padding:16px 16px 48px;background:var(--bg);color:var(--ink);min-height:100vh}
+.cm-page h1{font-size:22px;font-weight:800;margin:0 0 6px}
+.cm-lead{font-size:14px;color:var(--ink-2);margin:0 0 16px;line-height:1.5}
+.cm-back{display:inline-flex;min-height:44px;align-items:center;font-weight:700;color:var(--ink)}
+.cm-dir{background:var(--surface);border-radius:var(--r);padding:14px;margin:0 0 20px;border:1px solid var(--line);box-shadow:none}
+.cm-dir h2{font-size:16px;margin:0 0 4px}
+.cm-why{font-size:13px;color:var(--ink-2);margin:0 0 12px;line-height:1.5}
+.tag-note{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:var(--pill);background:#1E4D8C;color:#fff;font-size:13px;font-weight:800}
+.tag-rk{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:var(--pill);background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:800}
+.step{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 0;border-top:1px solid var(--line)}
+.step b{flex:1;font-size:15px}
+.bubn{position:relative;min-width:44px;min-height:44px;border-radius:var(--pill);background:var(--surface-2);font-weight:800;display:inline-grid;place-items:center}
+.bubn .dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:var(--pill);background:var(--alert)}
+.sheet{border-top:1px solid var(--line);padding:10px 0 0;margin-top:4px}
+.msgc{background:var(--surface-2);border-radius:var(--rs);padding:8px 10px;margin:0 0 8px}
+.msgc small{display:block;font-weight:700;font-size:13px;margin-bottom:2px}
+.msgc p{margin:0;font-size:14px;line-height:1.45}
+.composer{display:flex;gap:8px;margin-top:8px}
+.composer input{flex:1;min-height:44px;border-radius:var(--rs);border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink)}
+.inline .msgc{margin-left:28px}
+.tl{border-left:1px solid var(--line);margin:8px 0 0 10px;padding:0}
+.tl li{list-style:none;padding:0 0 14px 14px;position:relative}
+.tl li::before{content:"";position:absolute;left:-5.5px;top:6px;width:10px;height:10px;border-radius:var(--pill);background:var(--ink-3)}
+.tl li.note::before{background:#1E4D8C}
+.tl .when{font-size:13px;color:var(--ink-3)}
+.mark{font-size:13px;font-weight:800;color:#1E4D8C}
+@media(min-width:900px){ .cm-page{max-width:1180px} .cm-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px} }
+</style>
+<script>/* v93 鎖雙指放大（老大 12/01 06:02「二鎖」，做法同逐流 v257）：iOS 會忽略 user-scalable=no，所以再擋 gesture 事件與兩指以上的 touchmove；一指捲動、點按不受影響 */(function(){var no=function(e){e.preventDefault()};document.addEventListener('gesturestart',no,{passive:false});document.addEventListener('gesturechange',no,{passive:false});document.addEventListener('gestureend',no,{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
+</head>
+<body>
+<main class="cm-page">
+  <a class="cm-back" href="./">← 回好咖預覽</a>
+  <h1>步驟留言，三個方向</h1>
+  <p class="cm-lead">這是預覽裡的設計方向，還沒併進主版。留言標的是步驟或行動，跟「跟肉咖說」分開：肉咖對話用桃色標籤，步驟留言用藍色標籤。誰留的沿用現在的身分。有新留言會有紅點。</p>
+  <div class="cm-grid">
+
+  <section class="cm-dir" id="dir-a" data-dir="A">
+    <h2>A. 步驟旁的小泡泡</h2>
+    <p class="cm-why">理由：進度表還是主畫面，留言不搶位置；要看或要留再點開，適合步驟很多的案子。</p>
+    <p><span class="tag-note">步驟留言</span>　<span class="tag-rk">跟肉咖說</span></p>
+    <div class="step"><b>撰寫計畫書</b><button class="bubn" type="button" aria-label="這一步有 2 則留言，有新留言">2<span class="dot"></span></button></div>
+    <div class="sheet">
+      <div class="msgc"><small>示範操作 · 今天 14:10</small><p>第三章大綱先看這版，場次表還要補。</p></div>
+      <div class="msgc"><small>Louis · 今天 14:32 · 新</small><p>場次我下午補，先不要送審。</p></div>
+      <div class="composer"><input placeholder="對「撰寫計畫書」留言" disabled><button class="bm" type="button">留言</button></div>
+    </div>
+    <div class="step"><b>用印送件</b><button class="bubn" type="button" aria-label="沒有留言">0</button></div>
+  </section>
+
+  <section class="cm-dir" id="dir-b" data-dir="B">
+    <h2>B. 步驟底下直接留言</h2>
+    <p class="cm-why">理由：打開步驟就能看完整討論，不用再開一層，適合正在進行、需要來回確認的那一步。</p>
+    <p><span class="tag-note">步驟留言</span>　<span class="tag-rk">跟肉咖說</span></p>
+    <div class="step" style="border-top:0"><b>拍攝第一場</b><span class="tag-note">3 則 · 有新</span></div>
+    <div class="inline">
+      <div class="msgc"><small>同事 A · 昨天</small><p>機位圖放在資料夾了。</p></div>
+      <div class="msgc"><small>CC · 昨天</small><p>場地同意函還差簽名。</p></div>
+      <div class="msgc"><small>示範操作 · 今天 09:12 · 新</small><p>我去追簽名，你們先按原表走。</p></div>
+      <div class="composer"><input placeholder="回覆這一開" disabled><button class="bm" type="button">回覆</button></div>
+    </div>
+  </section>
+
+  <section class="cm-dir" id="dir-c" data-dir="C">
+    <h2>C. 一條動態時間軸</h2>
+    <p class="cm-why">理由：整張卡只看一條時間線，進度與留言混在一起，適合想回顧「這張卡發生過什麼」的人。留言時再標記是哪一步。</p>
+    <p><span class="tag-note">步驟留言</span>　<span class="tag-rk">跟肉咖說</span></p>
+    <ul class="tl">
+      <li><div class="when">今天 14:32</div><span class="mark">標記：撰寫計畫書</span><div class="msgc"><small>Louis</small><p>場次我下午補，先不要送審。</p></div></li>
+      <li><div class="when">今天 14:10</div><span class="mark">標記：撰寫計畫書</span><div class="msgc"><small>示範操作</small><p>第三章大綱先看這版。</p></div></li>
+      <li class="note"><div class="when">昨天</div><b>拍攝第一場改成進行中</b></li>
+      <li><div class="when">昨天</div><span class="tag-rk">跟肉咖說</span><div class="msgc"><small>肉咖</small><p>場地同意函我幫你列進提醒。</p></div></li>
+    </ul>
+  </section>
+  </div>
+</main>
+</body>
+</html>

@@ -32,11 +32,13 @@
 //   realbuild    要做之後照真卡流程：排隊 → 建立中 → 建好（看 3 秒快輪詢與第 1 步自動完成）
 //   folderslow   同 realbuild，但 12 秒後才建好
 //   live         9 秒後進來一張新卡（看新進光暈與 toast）
-import { AdapterError, normalize, normalizeMsg, RK, normalizeScan, normalizeScans, normalizeScanReq, normalizeArchived, normalizeFollowups, normalizeFollowup, normalizeEvents, normalizeBulletin, normalizeDm, normalizeDms, normalizeDmSent } from './adapter.js?v91';   // 網址要和 app.js 匯入的一模一樣，才是同一份模組
+import { AdapterError, normalize, normalizeMsg, RK, normalizeScan, normalizeScans, normalizeScanReq, normalizeArchived, normalizeFollowups, normalizeFollowup, normalizeEvents, normalizeBulletin, normalizeDm, normalizeDms, normalizeDmSent } from './adapter.js?v99';   // 網址要和 app.js 匯入的一模一樣，才是同一份模組
 
 const H = 3600e3, D = 24 * H, MIN = 60e3;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const iso = ms => new Date(ms).toISOString();
+// 示範時間只落在整點或半點，避免畫面上出現 03:02、08:02。
+function snapHalf(ms){ const d=new Date(ms), m=d.getMinutes(); if(m<15) d.setMinutes(0,0,0); else if(m<45) d.setMinutes(30,0,0); else { d.setHours(d.getHours()+1); d.setMinutes(0,0,0);} return d.getTime(); }
 
 // 與 sql/10_progress.sql 的 _opp_default_steps 相同的鍵與名稱
 const DEFAULT_STEPS = {
@@ -48,7 +50,7 @@ DEFAULT_STEPS.watch = DEFAULT_STEPS.pitch;
 
 // 依當前步驟 n（1 起）造一份步驟清單：前面完成、第 n 步 current（或 blocked）、後面 pending
 function stepsAt(lane, n, o = {}) {
-  const now = Date.now();
+  const now = snapHalf(Date.now());
   return DEFAULT_STEPS[lane].map(([key, name], i) => {
     const s = { key, name, status: i + 1 < n ? 'done' : i + 1 === n ? (o.cur || 'current') : 'pending', due_at: null, done_at: null, owner: null, note: null };
     if (s.status === 'done') s.done_at = iso(now - (n - 1 - i) * 26 * H - 2 * H);
@@ -103,14 +105,14 @@ function build() {
   };
   const rows = [
     // ---------- 政府標案 ----------
-    row({ id: 'demo-t1', lane: 'tender', title: '115 年度業務宣導影片', org: '內政部建築研究所', amount_label: '預算', amount_display: '70萬', amount_num: 700000,
+    row({ id: 'demo-t1', lane: 'tender', title: '115 年度業務宣導影片', org: '青石建築研究所', amount_label: '預算', amount_display: '70萬', amount_num: 700000,
       deadline: at(2, 17), created_at: ago(30), expire_at: at(2, 17), case_no: '1150807-A（示意）', tender_method: '公開招標', bid_bond: '不用', performance_period: '決標後 120 日',
       qualification: '公司登記，營業項目含一般廣告服務業；近三年有政府影片標案實績者佳。投標文件只收紙本，截止前送達機關總務室。',
       fit: '中', why: '不用押標金，上一次流標後重新招標，競爭可能比較少', quick: ['要公司登記，營業項目含一般廣告服務業', '影片支數與長度要看招標文件'],
       facts: ['案號：1150807-A（示意）', '押標金：不用', '流標：上一次流標、重新招標', '收件：只收紙本', '領標費：機關文件費 0 元＋系統使用費 20 元＝總計 20 元（示意）', '電子領標：提供電子領標，不提供現場領標'],
       links: [{ kind: 'pay', label: '去領標', url: 'https://web.pcc.gov.tw/tps/sso/init/supp/DEMO' }], warn: ['送件只收紙本，要預留用印和寄送的時間。'],
       first_step: '電子領標，拿到需求規範書與評審須知。', source_site: '政府電子採購網', source_url: SRC + 'tender-1' }),
-    row({ id: 'demo-t2', lane: 'tender', title: '臺灣故事館形象影片', org: '文化部影視及流行音樂產業局', amount_label: '預算', amount_display: '240萬', amount_num: 2400000,
+    row({ id: 'demo-t2', lane: 'tender', title: '島嶼故事館形象影片', org: '影音流行事務處', amount_label: '預算', amount_display: '240萬', amount_num: 2400000,
       deadline: at(12, 17), created_at: ago(20), expire_at: at(12, 17), case_no: 'BAMID-115-021（示意）', tender_method: '最有利標', bid_bond: '12萬', performance_period: '決標後 180 日',
       qualification: '公司登記，近三年有單案 100 萬以上影片製作實績。', fit: '高', why: '規模和公司過去的形象片接近，評選看企劃', quick: ['最有利標，評選佔比看企劃與團隊', '押標金 12 萬'],
       facts: ['評選：企劃 40%、團隊 30%、價格 30%（示意）'], first_step: '先排內部企劃會議，決定主軸。', source_site: '政府電子採購網', source_url: SRC + 'tender-2', found_by: 'system' }),
@@ -118,34 +120,34 @@ function build() {
       deadline: at(5, 17), created_at: ago(40), stash_due_at: at(5, 17), remind_at: at(1, 8), decided_at: ago(3), tender_method: '公開取得報價', bid_bond: '不用',
       why: '規模剛好，可以讓新人練手', quick: ['服務建議書 6 份', '不用押標金'], first_step: '領標，看影片支數和評選配分。', source_site: '政府電子採購網', source_url: SRC + 'tender-3' }),
     // ---------- 補助徵件 ----------
-    row({ id: 'demo-g1', lane: 'grant', title: '115 年內容開發補助（紀實影像）', org: '文化內容策進院', amount_label: '補助上限', amount_display: '80萬', amount_num: 800000,
+    row({ id: 'demo-g1', lane: 'grant', title: '115 年內容開發補助（紀實影像）', org: '青田內容院', amount_label: '補助上限', amount_display: '80萬', amount_num: 800000,
       deadline: at(29, 17), created_at: ago(26), expire_at: at(29, 17), fit: '高', why: '公司名義可申請，紀實類是公司強項', quick: ['自籌款至少 20%', '要附前導片或企劃書'],
       facts: ['金額：每案補助上限 80 萬，不超過總經費 80%', '資格：依法登記之影視公司'], warn: ['結案要交成果報告與經費核銷，前期要自己墊款。'], first_step: '下載徵件須知，確認自籌款比例。', source_site: '文策院官網', source_url: SRC + 'grant-1' }),
-    row({ id: 'demo-g2', lane: 'grant', title: '紀錄片創作補助', org: '文化部影視及流行音樂產業局', amount_label: '補助上限', amount_display: '120萬', amount_num: 1200000,
+    row({ id: 'demo-g2', lane: 'grant', title: '紀錄片創作補助', org: '影音流行事務處', amount_label: '補助上限', amount_display: '120萬', amount_num: 1200000,
       deadline: at(21, 17), deadline_approx: true, deadline_text: '12 月上旬（徵件須知還沒定稿）', created_at: ago(50), expire_at: at(21, 17), fit: '中', why: '要有導演與題目，公司可當申請單位', quick: ['公司為申請單位，導演具名'], first_step: '先挑題目與導演。', source_site: '影視局官網', source_url: SRC + 'grant-2' }),
     // ---------- 企劃提案 ----------
     row({ id: 'demo-p1', lane: 'pitch', title: '2027 春季旅遊宣傳合作企劃', org: '某縣市觀光處', amount_label: '報價', amount_display: '沒寫金額', currency: null,
       created_at: ago(26), expire_at: exp(26), fit: '中', why: '對方主動來詢問，可提一版短影音系列', quick: ['還沒有採購程序，先提企劃', '對方希望 12 月中前看到方向'], first_step: '約一次需求訪談。' }),
     // ---------- 盯案後續 ----------
-    row({ id: 'demo-w1', lane: 'watch', title: '簡介影片，公開徵求參考資料', org: '明潭發電廠', amount_display: '沒寫金額', currency: null, tender_method: '尚未正式招標',
+    row({ id: 'demo-w1', lane: 'watch', title: '簡介影片，公開徵求參考資料', org: '澄潭發電廠', amount_display: '沒寫金額', currency: null, tender_method: '尚未正式招標',
       created_at: ago(6 * 24), expire_at: exp(6 * 24, 30), why: '現在只是徵求參考資料，正式招標值得盯', quick: ['內容有執導、空拍、動畫、配音'], first_step: '看徵求內容，決定要不要提供參考資料。', source_site: '政府電子採購網', source_url: SRC + 'watch-1' }),
 
     // ---------- 進行中（status = doing） ----------
     // 進行中：一般狀態
-    doing({ id: 'demo-a1', title: '地方創生紀錄短片', org: '農業部農村發展及水土保持署', amount_label: '預算', amount_display: '150萬', deadline: at(16, 17), created_at: ago(70),
+    doing({ id: 'demo-a1', title: '地方創生紀錄短片', org: '田原農村發展署', amount_label: '預算', amount_display: '150萬', deadline: at(16, 17), created_at: ago(70),
       case_no: '1150807（示意）', tender_method: '公開招標', bid_bond: '不用', performance_period: '決標後 90 天', qualification: '公司登記，營業項目含廣告與影片製作。',
       source_site: '政府電子採購網', source_url: SRC + 'active-1', folder_name: '11-14_地方創生紀錄短片', folder_path: '/Users/Shared/公司工作區/11-14_地方創生紀錄短片',
       progress_state: 'active', progress_note: '初稿結構已出，等你看第二段節奏。',
       links: [{ kind: 'pool', label: 'Pool 官方文件與成品', url: 'https://drive.google.com/drive/folders/DEMO-POOL-A1' }, { kind: 'review', label: '標案內審', url: 'https://drive.google.com/drive/folders/DEMO-REVIEW-A1' }, { kind: 'other', label: '示意：不是 https 的連結不會出現', url: 'http://example.org/insecure' }],
       progress_updated_at: iso(now - 22 * MIN), progress_updated_by: 'Company Claude' }, 'tender', 4, { owner: 'Company Claude' }),
     // 卡住
-    doing({ id: 'demo-a2', title: '產業故事影音案', org: '臺北市產業發展局', amount_label: '預算', amount_display: '98萬', deadline: at(3, 12), created_at: ago(120),
+    doing({ id: 'demo-a2', title: '產業故事影音案', org: '北灣市產業發展處', amount_label: '預算', amount_display: '98萬', deadline: at(3, 12), created_at: ago(120),
       tender_method: '公開招標', source_site: '政府電子採購網', source_url: SRC + 'active-2', folder_name: '11-10_產業故事影音案', folder_path: '/Users/Shared/公司工作區/11-10_產業故事影音案',
       progress_state: 'blocked', progress_blocker: '等公司用印', progress_note: '企劃書與估價單都好了，只差用印。', progress_updated_at: ago(5), progress_updated_by: '企劃流程' }, 'tender', 5, { cur: 'blocked', note: '等公司用印', owner: 'CC' }),
     // 這步逾期（當前步驟的內部期限過了）
     doing({ id: 'demo-a3', title: '地方文化影像徵件', org: '某文化基金會', amount_label: '補助上限', amount_display: '60萬', deadline: at(10, 17), created_at: ago(200),
       source_url: SRC + 'active-3', source_site: '基金會官網', folder_name: '11-05_地方文化影像徵件', folder_path: '/Users/Shared/公司工作區/11-05_地方文化影像徵件',
-      progress_state: 'active', progress_note: '計畫書第三章還沒寫完。', progress_updated_at: ago(30), progress_updated_by: 'Company Claude' }, 'grant', 3, { due: iso(now - 5 * H), owner: 'Company Claude' }),
+      progress_state: 'active', progress_note: '計畫書第三章還沒寫完。', progress_updated_at: ago(30), progress_updated_by: 'Company Claude' }, 'grant', 3, { due: at(-1, 15), owner: '示範操作' }),
     // 截止已到（公告截止日過了，後端不收走，只警示）
     doing({ id: 'demo-a4', title: '城市觀光短影音標案', org: '某市政府觀光傳播局', amount_label: '預算', amount_display: '45萬', deadline: iso(now - 2 * H), created_at: ago(300),
       tender_method: '公開取得報價', source_url: SRC + 'active-4', source_site: '政府電子採購網', folder_name: '11-02_城市觀光短影音', folder_path: '/Users/Shared/公司工作區/11-02_城市觀光短影音',
@@ -154,13 +156,13 @@ function build() {
     doing({ id: 'demo-a5', title: '品牌年度形象提案', org: '某食品公司', amount_label: '報價', amount_display: '68萬', created_at: ago(500),
       folder_name: '10-28_品牌年度形象提案', folder_path: '/Users/Shared/公司工作區/10-28_品牌年度形象提案', progress_state: 'done', progress_outcome: 'submitted', progress_archive_at: iso(now + 12 * D), progress_note: '提案已送出，等對方回覆。', progress_updated_at: ago(48), progress_updated_by: 'Company Claude' }, 'pitch', 7, {}),
     // 資料夾建立中
-    doing({ id: 'demo-a6', title: '原住民族語動畫徵件', org: '原住民族委員會', amount_label: '補助上限', amount_display: '200萬', deadline: at(25, 17), created_at: ago(8),
+    doing({ id: 'demo-a6', title: '原住民族語動畫徵件', org: '向陽民族事務處', amount_label: '補助上限', amount_display: '200萬', deadline: at(25, 17), created_at: ago(8),
       source_url: SRC + 'active-6', source_site: '原民會官網', folder_status: 'building', folder_name: '11-16_原住民族語動畫徵件',
-      decided_at: iso(now - 2 * MIN), progress_updated_at: iso(now - 2 * MIN), progress_updated_by: 'system' }, 'grant', 1, {}),
+      decided_at: iso(now - 2 * MIN), progress_updated_at: iso(now - 2 * MIN), progress_updated_by: 'Bosen' }, 'grant', 1, { owner: 'Bosen' }),
     // 資料夾失敗
     doing({ id: 'demo-a7', title: '防災教育宣導影片', org: '某縣消防局', amount_label: '預算', amount_display: '52萬', deadline: at(8, 17), created_at: ago(30),
       tender_method: '公開招標', source_url: SRC + 'active-7', source_site: '政府電子採購網', folder_status: 'failed', folder_name: '11-15_防災教育宣導影片',
-      folder_error: '附件下載失敗：來源網站要驗證碼，已重試 5 次', progress_updated_at: ago(10), progress_updated_by: 'system' }, 'tender', 1, {}),
+      folder_error: '附件下載失敗：來源網站要驗證碼，已重試 5 次', progress_updated_at: ago(10), progress_updated_by: '阿包' }, 'tender', 1, { owner: '阿包' }),
     // 剛完成的（結案 14 天後撤下看板，進待決區）
     doing({ id: 'demo-a8', title: '社區營造成果影片', org: '某區公所', amount_label: '預算', amount_display: '30萬', created_at: ago(40 * 24),
       folder_name: '10-01_社區營造成果影片', folder_path: '/Users/Shared/公司工作區/10-01_社區營造成果影片', progress_state: 'done', progress_outcome: 'won',
@@ -193,14 +195,14 @@ function build() {
   //   ?mock=sentnodue  同一張卡沒有期限（簡報日期未定）
   //   ?mock=sentcustom 目前步驟換成自訂鍵、沒有期限（只能靠 seal_submit 已完成判斷送件後）
   const qflag = String(typeof location !== 'undefined' ? location.search : '');
-  const sent = doing({ id: 'demo-a10', title: '恆春半島觀光推廣影片（示意）', short_title: '恆春觀光推廣影片', org: '某縣政府交通旅遊處', amount_label: '預算', amount_display: '120萬',
+  const sent = doing({ id: 'demo-a10', title: '南灣半島觀光推廣影片（示意）', short_title: '南灣觀光推廣影片', org: '某縣政府交通旅遊處', amount_label: '預算', amount_display: '120萬',
     deadline: iso(now - 4 * D), created_at: ago(12 * 24), tender_method: '公開招標', source_url: SRC + 'active-10', source_site: '政府電子採購網',
-    folder_name: '11-06_恆春觀光推廣影片', folder_path: '/Users/Shared/公司工作區/11-06_恆春觀光推廣影片', progress_state: 'active',
+    folder_name: '11-06_南灣觀光推廣影片', folder_path: '/Users/Shared/公司工作區/11-06_南灣觀光推廣影片', progress_state: 'active',
     progress_note: '資格審查通過，進入評選，要準備簡報。', progress_updated_at: ago(3), progress_updated_by: 'Company Claude' }, 'tender', 1, {});
   sent.progress_steps = [
     st('create_workspace', '建立工作區', 'done', { done_at: ago(11 * 24) }), st('read_tender_docs', '讀招標文件', 'done', { done_at: ago(10 * 24) }),
-    st('write_proposal', '撰寫企劃與估價', 'done', { done_at: ago(8 * 24), owner: 'AI', note: 'AI 區產出企劃初稿與估價單，Louis 內審過。' }),
-    st('seal_submit', '用印與送件', 'done', { done_at: ago(6 * 24), owner: 'CC', due_at: ago(6 * 24 - 5), note: '用印 CC 追；需簽章：張佑維（石頭）負責人章、Borry 附件三同意書簽名。依決策卡 v4' }),
+    st('write_proposal', '撰寫企劃與估價', 'done', { done_at: ago(8 * 24), owner: 'AI', note: 'AI 區產出企劃初稿與估價單，巴西內審過。' }),
+    st('seal_submit', '用印與送件', 'done', { done_at: ago(6 * 24), owner: 'CC', due_at: ago(6 * 24 - 5), note: '用印 CC 追；需簽章：石頭負責人章、Borry 附件三同意書簽名。依決策卡 v4' }),
     st('qualify', '資格審查', 'done', { done_at: ago(20), owner: '機關' }),
     st('pitch_prep', '評選簡報準備', 'current', { due_at: qflag.includes('sentnodue') ? null : iso(now + 2 * D + 2 * H), owner: 'AI', note: '簡報稿與分鏡要先給內審。標案說明寫「本案鼓勵運用 AI 工具」，這句是公告原文，不換字。內審資料夾：https://drive.google.com/drive/folders/demo-pitch' }),
     st('pitch_present', '評選簡報', 'pending'), st('await_opening', '等待開標', 'pending'), st('result', '決標或結案', 'pending'),
@@ -244,6 +246,75 @@ function build() {
       folder_name: '2025_城市形象影片', folder_path: '/Users/Shared/公司工作區/2025_城市形象影片' }, 'submitted', 400, null));
   // ?mock=sentcustom：同一張卡改成自訂步驟鍵、沒有內部期限，只能靠「seal_submit 已完成」判斷是已送件
   if (qflag.includes('sentcustom')) sent.progress_steps[5] = st('wait_agency', '等機關通知', 'current', { owner: '機關' });
+  // 預覽 v2：非標案影像案（從前製開始）＋交片中的委託案＋正在跑映後的電影
+  {
+    const mk = (key, name, status, o = {}) => Object.assign({ key, name, status, due_at: null, done_at: null, owner: null, note: null }, o);
+    const v1 = doing({
+      id: 'demo-v1', title: '青田食堂形象片', org: '青田食堂', amount_label: '報價', amount_display: '28萬',
+      created_at: ago(40), folder_name: '10-20_青田食堂形象片', folder_path: '/Users/Shared/公司工作區/10-20_青田食堂形象片',
+      progress_state: 'blocked', progress_blocker: '明天場地還沒收文', progress_note: '拍攝日的場地許可還沒下來。',
+      progress_updated_at: ago(4), progress_updated_by: '同事 A',
+      why: '客戶直接委託，不是標案來的，從前製開始。', first_step: '確認需求與預算。',
+      source_site: '客戶來信', source_url: SRC + 'video-1'
+    }, 'pitch', 1, {});
+    v1.progress_steps = [
+      mk('shoot_call', '發通告與確認器材', 'done', { done_at: ago(2), owner: '同事 A' }),
+      mk('shoot_day', '現場拍攝', 'blocked', { owner: '同事 A', due_at: iso(now + 1 * D), note: '還在等場地回函' }),
+      mk('shoot_backup', '備份並核對素材', 'pending'),
+      mk('shoot_pickup', '確認是否補拍', 'pending')
+    ];
+    const v2 = doing({
+      id: 'demo-v2', title: '廠辦日常紀錄影片', org: '青石建築研究所', amount_label: '報價', amount_display: '45萬',
+      created_at: ago(80), folder_name: '09-12_廠辦日常紀錄影片', folder_path: '/Users/Shared/公司工作區/09-12_廠辦日常紀錄影片',
+      progress_state: 'active', progress_note: '粗剪已交，等內部看片。',
+      progress_updated_at: ago(8), progress_updated_by: 'Louis',
+      why: '長期客戶委託，不是標案。從前製開始，現在後製。', first_step: '確認需求與預算。',
+      source_site: '客戶來信', source_url: SRC + 'video-2'
+    }, 'pitch', 1, {});
+    v2.progress_steps = [
+      mk('post_ingest', '整理素材', 'done', { done_at: ago(18), owner: 'Louis' }),
+      mk('post_rough', '粗剪', 'done', { done_at: ago(10), owner: 'Louis' }),
+      mk('post_review', '內部看片', 'current', { owner: 'Louis', due_at: iso(now + 2 * D) }),
+      mk('post_client', '客戶審片與修改', 'pending'),
+      mk('post_lock', '定剪', 'pending'),
+      mk('post_finish', '調色、混音與字幕', 'pending')
+    ];
+    const v3 = doing({
+      id: 'demo-v3', title: '港口工地工程紀錄', org: '青石建築研究所', amount_label: '報價', amount_display: '36萬',
+      created_at: ago(120), folder_name: '08-02_港口工地工程紀錄', folder_path: '/Users/Shared/公司工作區/08-02_港口工地工程紀錄',
+      progress_state: 'active', progress_note: '正式檔已輸出，等客戶驗收。',
+      progress_updated_at: ago(6), progress_updated_by: 'CC',
+      why: '工程委託，不是標案。現在交片。', first_step: '確認需求與預算。',
+      source_site: '客戶來信', source_url: SRC + 'video-3'
+    }, 'pitch', 1, {});
+    v3.progress_steps = [
+      mk('handover_spec', '確認交付規格', 'done', { done_at: ago(14), owner: 'CC' }),
+      mk('handover_export', '輸出正式檔', 'done', { done_at: ago(7), owner: 'CC' }),
+      mk('handover_check', '檢查成品', 'done', { done_at: ago(5), owner: 'CC' }),
+      mk('handover_send', '交付檔案', 'done', { done_at: ago(3), owner: 'CC' }),
+      mk('handover_accept', '確認客戶驗收', 'current', { owner: 'CC', due_at: iso(now + 5 * D) })
+    ];
+    const movie = doing({
+      id: 'demo-m1', title: '南風回來的那天', short_title: '南風回來的那天', org: '好咖電影',
+      amount_label: '製作', amount_display: '公司自製', created_at: ago(400),
+      folder_name: '03-01_南風回來的那天', folder_path: '/Users/Shared/公司工作區/03-01_南風回來的那天',
+      progress_state: 'active', progress_note: '本週六台北場映後座談，下週高雄場。',
+      progress_updated_at: ago(2), progress_updated_by: 'Borry',
+      why: '公司自製電影，不是標案。已上映，現在跑映後與宣傳。', first_step: '排定宣傳與發行日程。',
+      source_site: '公司專案', source_url: SRC + 'movie-1'
+    }, 'pitch', 1, {});
+    movie.progress_steps = [
+      mk('release_plan', '排定宣傳與發行日程', 'done', { done_at: ago(30), owner: 'Borry' }),
+      mk('release_assets', '準備預告、海報與新聞稿', 'done', { done_at: ago(18), owner: 'Louis' }),
+      mk('release_press', '媒體採訪', 'done', { done_at: ago(6), owner: 'Borry' }),
+      mk('release_event', '宣傳活動', 'current', { owner: 'Borry', due_at: at(3, 18), note: '社群宣傳檔上架' }),
+      mk('screening_1', '台北場映後座談', 'pending', { owner: 'Borry', due_at: at(6, 14), note: '地點：華山光點 2 廳｜集合 13:30｜出席：導演、主演' }),
+      mk('screening_2', '高雄場映後座談', 'pending', { owner: 'Borry', due_at: at(13, 19), note: '地點：高雄電影館｜集合 18:30｜出席：導演' }),
+      mk('release_report', '整理場次、報導與成果', 'pending', { owner: 'CC' })
+    ];
+    rows.push(v1, v2, v3, movie);
+  }
+
   rows.filter(r => r.status === 'doing').forEach(r => {
     const st = r.progress_steps;
     if (r.progress_state === 'done') st.forEach(s => { if (s.status !== 'skipped') { s.status = 'done'; s.done_at = s.done_at || r.progress_updated_at; } });
@@ -306,8 +377,8 @@ export function mockAdapter(modeStr) {
       source_url: SRC + id, progress_blocker: null, progress_state: 'active' }, extra || {}); r.progress_steps.forEach(x => { x.due_at = null; }); derive(r); return r; };
     rows = rows.filter(r => r.status !== 'doing' || r.id === 'demo-a10');
     rows.push(mk('demo-l7', '已結案的案子（示意）', null, { progress_state: 'done', progress_outcome: 'won', progress_archive_at: iso(Date.now() + 10 * D) }),
-      mk('demo-l5', '故宮數位展影片（示意）', 7 * 24), mk('demo-l2', '台江國家公園影片（示意）', 52), mk('demo-l6', '沒有日期的提案（示意）', null),
-      mk('demo-l4', '公視合製短片（示意）', 82), mk('demo-l3', '傳藝中心推廣影片（示意）', 59, { progress_state: 'blocked', progress_blocker: '等合作單位提供素材' }));
+      mk('demo-l5', '北岸博物院數位展影片（示意）', 7 * 24), mk('demo-l2', '南洲濕地公園影片（示意）', 52), mk('demo-l6', '沒有日期的提案（示意）', null),
+      mk('demo-l4', '青頻合製短片（示意）', 82), mk('demo-l3', '民藝中心推廣影片（示意）', 59, { progress_state: 'blocked', progress_blocker: '等合作單位提供素材' }));
     rows.filter(r => r.id === 'demo-l7').forEach(r => { r.progress_steps.forEach(x => { x.status = 'done'; }); derive(r); });
   }
   { const w = rows.find(r => r.id === 'demo-w1'), t = rows.find(r => r.lane === 'tender' && r.status === 'new');   // 盯案與正式公告接上（F 的 why 開頭格式）
@@ -327,12 +398,12 @@ export function mockAdapter(modeStr) {
   const realBuild = flags.has('realbuild') || flags.has('folderslow');
   let nextN = 0;
   // ---------- 跟肉咖說：示意對話（opp_msg_* 的欄位格式） ----------
-  const tAgo = m => iso(Date.now() - m * 60e3);
+  const tAgo = m => iso(snapHalf(Date.now() - m * 60e3));
   const me = () => viewer ? '示範唯讀' : flags.has('cc') ? 'CC' : flags.has('admin') ? '示範管理員' : '示範操作';
   const evs = [];   // 領標、步驟按鈕、點擊紀錄（新到舊排序在 events 裡做）
   let msgs = flags.has('empty') ? [] : [
     { id: 'm1', item_id: null, author: '同事 A', body: '這週可以先幫忙整理各案的截止日嗎？', reply_to: null, status: 'done', handled_by: RK, created_at: tAgo(180) },
-    { id: 'm2', item_id: null, author: RK, body: '好，各案截止日已經整理好，最近的是內政部那案，2 天後。（示意）', reply_to: 'm1', status: 'done', handled_by: RK, created_at: tAgo(150) },
+    { id: 'm2', item_id: null, author: RK, body: '好，各案截止日已經整理好，最近的是青石那案，2 天後。（示意）', reply_to: 'm1', status: 'done', handled_by: RK, created_at: tAgo(150) },
     { id: 'm3', item_id: 'demo-a10', author: '示範操作', body: '簡報日期確定了嗎？要提早排分鏡。', reply_to: null, status: 'done', handled_by: RK, created_at: tAgo(50) },
     { id: 'm4', item_id: 'demo-a10', author: RK, body: '還沒確定，機關說這週五前通知。我先把分鏡初稿排進明天。（示意）', reply_to: 'm3', status: 'done', handled_by: RK, created_at: tAgo(30) },
     { id: 'm6', item_id: 'demo-a10', author: '示範操作', body: '機關回了：簡報 11/18 早上 8 點，20 分鐘。', reply_to: null, status: 'done', handled_by: RK, created_at: tAgo(12) },
@@ -342,6 +413,9 @@ export function mockAdapter(modeStr) {
     { id: 'm9', item_id: 'demo-a10', author: 'Pool 偵測', kind: 'bid', body: '📥 Pool 偵測到已領標（CC）：AI 建議投，題目跟我們做過的觀光片很像，預算也夠。（示意）', reply_to: null, status: 'done', handled_by: null, created_at: tAgo(5) },
     { id: 'm10', item_id: 'demo-a10', author: '示範操作', kind: 'step', body: '示範操作 把『用印送件』標成目前這一步（示意）', reply_to: null, status: 'done', handled_by: null, created_at: tAgo(4) },
     { id: 'm5', item_id: 'demo-a1', author: '同事 A', body: '第二段節奏我看過了，可以。', reply_to: null, status: 'received', handled_by: null, created_at: tAgo(20) },
+    { id: 'm11', item_id: 'demo-a3', author: RK, body: '這張是「地方文化影像徵件」。這步已過內部期限，現在輪到撰寫計畫書（肉咖）。要先補第三章，還是先跟窗口確認展延？', reply_to: null, status: 'done', handled_by: RK, created_at: tAgo(18) },
+    { id: 'm12', item_id: 'demo-a3', author: '示範操作', body: '先把第三章大綱寫出來，我下午看。', reply_to: 'm11', status: 'done', handled_by: RK, created_at: tAgo(14) },
+    { id: 'm13', item_id: 'demo-a3', author: RK, body: '好，大綱我先放在這張卡的計畫書資料夾，下午你看過再往下寫。（示意）', reply_to: 'm12', status: 'done', handled_by: RK, created_at: tAgo(10) },
   ];
   if (flags.has('xss')) msgs.push({ id: 'mx', item_id: null, author: XP, body: XP + '\n第二行' + XP, reply_to: null, status: XP, handled_by: XP, created_at: tAgo(5) },
                                   { id: 'mx2', item_id: 'xss-doing', author: RK, body: XP, reply_to: 'mx', status: 'done', handled_by: RK, created_at: tAgo(4) });
@@ -349,7 +423,7 @@ export function mockAdapter(modeStr) {
   const bulT0 = Date.now();
   // ---------- 私訊通道示意（opp_dm 的欄位格式）：每人一條串，只回 owner＝自己的 ----------
   // ?mock=dmempty 沒有任何私訊；dmnone 後端還沒有私訊 RPC（入口不出現）；dmfail 讀不到；dmanswered 問答卡已答過；dmnew 4 秒後肉咖回一則（看紅點）
-  const ASK5 = { title: '故宮 142 改稿判斷（示意）', intro: '肉咖整理了 5 個要你拍板的點，一題一題點就好，大約 2 分鐘。', reply_route: '故宮｜蒸餾思路',
+  const ASK5 = { title: '北岸博物院 142 改稿判斷（示意）', intro: '肉咖整理了 5 個要你拍板的點，一題一題點就好，大約 2 分鐘。', reply_route: '北岸博物院｜蒸餾思路',
     questions: [
       { id: 'q0', text: '開場要用館藏特寫，還是先拍觀眾排隊？', note: '上一版用排隊開場，評審說太像新聞。', type: 'single', options: ['館藏特寫', '觀眾排隊', '兩個都拍，剪接時再決定'] },
       { id: 'q1', text: '旁白要用哪種口吻？', type: 'single', options: ['館員第一人稱', '第三人稱旁白', '不要旁白，只用字卡'] },
@@ -366,7 +440,7 @@ export function mockAdapter(modeStr) {
     { id: 'dm-' + owner + '-ask', owner, author: '肉咖', kind: 'ask', body: '問答卡：' + ASK5.title, reply_to: null, status: 'done', read_at: null, created_at: dmAt(12), payload: ASK5,
       answered_at: flags.has('dmanswered') ? dmAt(5) : null },
     ...(flags.has('dmanswered') ? [{ id: 'dm-' + owner + '-ans', owner, author: owner, kind: 'answer', body: '回答：' + ASK5.title, reply_to: 'dm-' + owner + '-ask', status: 'new', read_at: null, created_at: dmAt(5),
-      payload: { answers: { q0: { choice: ['館藏特寫'], other: '', comment: '' }, q1: { choice: [], other: '館員＋字卡混用', comment: '' }, q2: { choice: ['典藏庫', '觀眾訪問'], other: '', comment: '修復室一定要留' }, q3: { choice: [], unknown: true }, q4: { text: '字幕要換成故宮的標準字。' } } } }] : []) ];
+      payload: { answers: { q0: { choice: ['館藏特寫'], other: '', comment: '' }, q1: { choice: [], other: '館員＋字卡混用', comment: '' }, q2: { choice: ['典藏庫', '觀眾訪問'], other: '', comment: '修復室一定要留' }, q3: { choice: [], unknown: true }, q4: { text: '字幕要換成北岸博物院的標準字。' } } } }] : []) ];
   const dmSeeded = new Set();
   const dmXss = owner => !flags.has('xss') ? [] : [   // ?mock=xss：私訊與問答卡每個字串都塞 HTML，畫面應全部當文字（window.__xss 不會出現）
     { id: 'dm-x1-' + owner, owner, author: XP, kind: 'notice', body: XP + ' https://example.com/' , reply_to: null, status: 'done', read_at: null, created_at: dmAt(3), payload: null },
@@ -377,11 +451,11 @@ export function mockAdapter(modeStr) {
   const dmOut = m => normalizeDm(Object.assign({}, m));
   if (flags.has('dmnew')) setTimeout(() => { dmMine(); dms.push({ id: 'dm-new-' + Date.now(), owner: me(), author: '肉咖', kind: 'msg', body: '週四的簡報時間機關回了：14:00。（示意）', reply_to: null, status: 'done', read_at: null, created_at: iso(Date.now()), payload: null }); ping(); }, 4000);   // v81：示意報告的產生時間固定，內容沒變就不會重畫（真後端 generated_at 也是重組才變）
   // ---------- 追蹤事項示意（opp_followups 的欄位格式） ----------
-  const fuAt = h => iso(Date.now() + h * H);
+  const fuAt = h => iso(snapHalf(Date.now()) + h * H);
   let fus = flags.has('empty') ? [] : [
     { id: 'f1', item_id: 'demo-a10', title: '回覆機關簡報時間，順便問可不可以帶樣片', owner: 'Louis', requested_by: 'Borry', due_at: fuAt(3), remind_rule: 'day_before', status: 'open', source: 'line', note: null, close_note: null, created_at: fuAt(-20), updated_at: fuAt(-20), done_at: null },
     { id: 'f2', item_id: null, title: '寄用印文件正本給機關（掛號）', owner: 'CC', requested_by: 'Borry', due_at: fuAt(-26), remind_rule: 'daily', status: 'open', source: 'line', note: '地址在招標文件第 3 頁', close_note: null, created_at: fuAt(-50), updated_at: fuAt(-50), done_at: null },
-    { id: 'f3', item_id: null, title: '查文化部補助核定公告有沒有出來', owner: null, requested_by: '同事 A', due_at: null, remind_rule: null, status: 'open', source: 'panel', note: null, close_note: null, created_at: fuAt(-5), updated_at: fuAt(-5), done_at: null },
+    { id: 'f3', item_id: null, title: '查藝文補助核定公告有沒有出來', owner: null, requested_by: '同事 A', due_at: null, remind_rule: null, status: 'open', source: 'panel', note: null, close_note: null, created_at: fuAt(-5), updated_at: fuAt(-5), done_at: null },
     { id: 'f4', item_id: 'demo-a10', title: '跟對方確認場勘時間', owner: 'Borry', requested_by: 'Louis', due_at: fuAt(-30), remind_rule: null, status: 'done', source: 'line', note: null, close_note: '群組 11/15 Louis 說已回', created_at: fuAt(-80), updated_at: fuAt(-24), done_at: fuAt(-24) },
     { id: 'f5', item_id: null, title: '訂下週的棚', owner: 'CC', requested_by: 'Borry', due_at: fuAt(48), remind_rule: null, status: 'dropped', source: 'line', note: null, close_note: '改外景，不用棚', created_at: fuAt(-40), updated_at: fuAt(-10), done_at: fuAt(-10) },
   ];
@@ -726,7 +800,7 @@ export function mockAdapter(modeStr) {
         sections: [
           { kind: 'summary', text: '今明兩天有 2 案截止，用印要先排；其他案子照進度走。（示意）' },
           ...cs,
-          { kind: 'schedule', lines: ['11/18（三）08:00 恆春觀光推廣影片 簡報 20 分鐘（示意）', '11/20（五）14:00 跟機關開協調會（示意）'] },
+          { kind: 'schedule', lines: ['11/18（三）08:00 南灣觀光推廣影片 簡報 20 分鐘（示意）', '11/20（五）14:00 跟機關開協調會（示意）'] },
           { kind: 'bid', lines: ['產業故事影音案：CC 已領標，肉咖判讀建議投（示意）'] },
           { kind: 'followup', lines: ['Louis：回覆機關簡報時間（3 小時後到期）'] },
           ...(flags.has('bulweird') ? [{ kind: 'note', lines: ['不認得的段落照行顯示（示意）'] }, { kind: 'memo', text: '只有 text 的不認得段落整段顯示（示意）' }, { kind: 'case', title: '', lines: [] }] : []),

@@ -1,9 +1,9 @@
-// 好咖皮條客主程式 v90（v3 新設計：首頁五個房間 × 暮光色塊，外觀每人自選）。
+// 好咖皮條客主程式 v92（畫面層照設計書 B 日炎豹紋重寫：英雄區、桌子、底部分頁；資料與權限仍走 adapter）。
 // 只透過 adapter.js 取得與寫入資料；資料、權限、RPC 與 v81 完全相同，換的是畫面與互動。
 // 設計稿：AI工作夾/1122_皮條客_樣張/皮條客_設計v3.html；功能對照：AI工作夾/1122_皮條客_v3備料/01_功能對照表.md
-import { createAdapter, CONFIG, AdapterError, hasKey, keyTag, tokenFrom, saveKey, safeUrl, RK, SCAN_LANES, SKINS } from './adapter.js?v91';   // ?v 跟 version.json 一起換（GitHub Pages 會快取 10 分鐘，不帶版本號會新舊混搭）
-import { makeDm } from './dm.js?v91';   // 私訊通道＋問答卡（sql/38）
-import { esc, H, D, URGENT_DAYS, fmtDate, fmtDay, fmtClock, relTime, fmtLeft, shortLeft, softBreak, splitAmount } from './util.js?v91';
+import { createAdapter, CONFIG, AdapterError, hasKey, keyTag, tokenFrom, saveKey, safeUrl, RK, SCAN_LANES, SKINS } from './adapter.js?v99';   // ?v 跟 version.json 一起換（GitHub Pages 會快取 10 分鐘，不帶版本號會新舊混搭）
+import { makeDm } from './dm.js?v99';   // 私訊通道＋問答卡（sql/38）
+import { esc, H, D, URGENT_DAYS, fmtDate, fmtDay, fmtClock, relTime, fmtLeft, shortLeft, softBreak, splitAmount } from './util.js?v99';
 
 const $ = s => document.querySelector(s);
 const LANES = [
@@ -285,8 +285,9 @@ function renderNotice() {
 
 // ---------------- 清單 ----------------
 function sortList(l) { return l.sort((a, b) => vanishAt(a) - vanishAt(b) || (b.foundAt || 0) - (a.foundAt || 0)); }
-const inbox = () => items().filter(i => i.status === 'new');
-const activeItems = () => sortActive(items().filter(i => laneOf(i) === 'active'));
+const inbox = () => items().filter(i => i.status === 'new' && i.lane !== 'watch');
+const watchItems = () => items().filter(i => i.status === 'new' && i.lane === 'watch');
+const activeItems = () => sortActive(items().filter(i => laneOf(i) === 'active' || (i.status === 'new' && i.lane === 'watch')));
 const keyTime = it => { const c = []; if (!submitted(it) && it.deadline) c.push(it.deadline); if (it.progressDueAt) c.push(it.progressDueAt); return c.length ? Math.min(...c) : null; };
 const isClosed = it => it.progressStatus === 'done' ? 1 : 0;
 const isStuck = it => (pv(it).k === 'blocked' || it.progressStatus === 'blocked') ? 1 : 0;
@@ -312,11 +313,11 @@ function bidLine(it) {   // 卡面灰色小字（沒申請就不畫）
 }
 function card(it) {
   const id = esc(it.id), x = S.cx.has(it.id), hot = lvOf(it) === 'hot';
-  const sub = [it.org, bidLine(it), linkTag(it), it.isDemo ? '示意資料' : ''].filter(Boolean).map(esc).join('・');
+  const sub = [it.org, it.lane === 'watch' ? '追蹤中' : '', bidLine(it), linkTag(it), it.isDemo ? '示意資料' : ''].filter(Boolean).map(esc).join('・');
   const acts = x ? '<div class="acts">' + (can('act') ? '<button class="bq" type="button" data-act="del" data-id="' + id + '">刪掉</button><button class="bq" type="button" data-act="hold" data-id="' + id + '">暫存</button>' : '') +
     '<span class="gr"></span><button class="bp" type="button" data-act="dive" data-id="' + id + '">深入了解</button></div>' : '';
-  return '<article class="card c3' + (hot ? ' hot' : '') + (S.fresh.has(it.id) ? ' fresh' : '') + '" data-b="' + homeLane(it) + '" data-id="' + id + '"><div class="cw">' +
-    '<button class="cmain" type="button" data-act="open-card" data-id="' + id + '" aria-label="' + esc(it.title) + '"><span class="c1"><span class="ttl sb">' + softBreak(nm(it)) + '</span>' + cdSpan(it) + '</span>' +
+  return '<article class="card c3' + (hot ? ' hot' : '') + (S.fresh.has(it.id) ? ' fresh' : '') + '" data-b="' + homeLane(it) + '" data-id="' + id + '"><div class="cw">' + dayBadge(it) +
+    '<button class="cmain" type="button" data-act="open-card" data-id="' + id + '" aria-label="' + esc(it.title) + '"><span class="c1"><span class="ttl sb">' + softBreak(nm(it)) + (it.lane === 'watch' ? '<span class="trk-mark">追蹤中</span>' : '') + '</span>' + cdSpan(it) + '</span>' +
     (sub ? '<span class="c2"><span>' + sub + '</span></span>' : '') + '</button>' + moreBtn(it.id, nm(it)) + '</div>' + acts + '</article>';
 }
 function segs(it) {
@@ -338,7 +339,7 @@ function acard(it) {
   const id = esc(it.id), x = S.cx.has(it.id), hot = lvOf(it) === 'hot', s = curStep(it), ci = curIdx(it), tot = stepTotal(it), p = pv(it);
   const stage = (s && s.name) || it.progressStage || '建立工作區';
   const turn = s && s.owner ? (ownerIsMe(s) ? '輪到你' : '輪到 ' + s.owner) : '';
-  const line = [stage, turn, tot ? (ci + 1) + '／' + tot : '', submitted(it) ? sentTag(it) : '', it.isDemo ? '示意資料' : ''].filter(Boolean).map(esc).join('・');
+  const line = [stage, turn, tot ? (ci + 1) + '／' + tot : '', it.lane === 'watch' ? '追蹤中' : '', submitted(it) ? sentTag(it) : '', it.isDemo ? '示意資料' : ''].filter(Boolean).map(esc).join('・');
   const an = anomaly(it);
   const extra = p.k === 'done' ? '<span class="gf"><span>✓ ' + (OUTCOME[it.progressOutcome] ? '已結案：' + OUTCOME[it.progressOutcome] : '已完成') + '</span></span>'
     : an ? '<span class="anom">' + esc(an) + '</span>'
@@ -346,8 +347,8 @@ function acard(it) {
   const pu = payUrl(it), ls = ['pool', 'review'].map(k => linkOf(it, k)).filter(Boolean);
   const payBtn = pu && can('pay') ? '<a class="bm" href="' + esc(pu) + '" target="_blank" rel="noopener noreferrer" aria-label="「' + esc(nm(it)) + '」去領標付款">去領標付款</a>' : '';
   const acts = payBtn || x ? '<div class="acts">' + payBtn + '<span class="gr"></span>' + (x ? (ls.length ? ls.map(l => extLink(l, 'bl')).join('') : '<span class="lg">這案還沒有 Pool、內審連結</span>') : '') + '</div>' : '';
-  return '<article class="card c3' + (hot ? ' hot' : '') + (S.fresh.has(it.id) ? ' fresh' : '') + '" data-b="active" data-id="' + id + '"><div class="cw">' +
-    '<button class="cmain" type="button" data-act="open-progress" data-id="' + id + '" aria-label="' + esc(it.title) + '，' + esc(p.badge) + '"><span class="c1"><span class="ttl sb">' + softBreak(nm(it)) + '</span>' + cdSpan(it) + '</span>' + segs(it) +
+  return '<article class="card c3' + (hot ? ' hot' : '') + (S.fresh.has(it.id) ? ' fresh' : '') + '" data-b="active" data-id="' + id + '"><div class="cw">' + dayBadge(it) +
+    '<button class="cmain" type="button" data-act="open-progress" data-id="' + id + '" aria-label="' + esc(it.title) + '，' + esc(p.badge) + '"><span class="c1"><span class="ttl sb">' + softBreak(nm(it)) + (it.lane === 'watch' ? '<span class="trk-mark">追蹤中</span>' : '') + '</span>' + cdSpan(it) + '</span>' + segs(it) +
     '<span class="c2">' + (s && s.owner ? av(s.owner, s.ownerRaw) : '') + '<span>' + line + '</span></span>' + extra + '</button>' + moreBtn(it.id, nm(it)) + '</div>' + acts + '</article>';
 }
 const skel = () => '<div class="sk"></div><div class="sk"></div><div class="sk"></div><p class="vh" role="status">載入中</p>';
@@ -362,11 +363,104 @@ function need(k) {
 const rst = (k, long) => { const x = need(k); return '<span class="rst ' + (x.on ? 'on' : 'off') + '"><i aria-hidden="true">' + (x.on ? '●' : '○') + '</i>' + (long ? x.t : x.s) + '</span>'; };
 
 // ---------------- 畫面：分頁 ----------------
+
+// ---------------- v92 畫面層：英雄區、底部分頁、活頭像 ----------------
+const FIND_TABS = ['tender', 'grant', 'pitch'];
+const TABBAR = ['home', 'find', 'active'];
+const TABBAR_N = { home: '首頁', find: '找案', active: '進行中' };
+const ICONS = {
+  home: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1Z"/></svg>',
+  search: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>',
+  flow: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h10"/><circle cx="18" cy="7" r="2"/><circle cx="18" cy="17" r="2"/></svg>',
+  eye: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
+};
+const faces = [];
+function mountFaces(root) {
+  const r = root || document;
+  for (let i = faces.length - 1; i >= 0; i--) {
+    const [el, f] = faces[i];
+    if (r.contains(el) || !document.contains(el)) { try { f.destroy(); } catch (e) {} el.__f = null; faces.splice(i, 1); }
+  }
+  if (!window.BotFace) return;
+  (root || document).querySelectorAll('[data-face]').forEach(el => {
+    if (el.__f) return;
+    const size = +el.dataset.size || 40;
+    const o = { preset: el.dataset.face, size, mood: el.dataset.mood || 'idle', calm: size <= 34 ? 0.4 : 1 };
+    if (el.dataset.tone) o.tone = el.dataset.tone;
+    try { const f = BotFace.mount(el, o); faces.push([el, f]); el.__f = f; } catch (e) {}
+  });
+}
+function fuN() { const l = S.fu.open || [], urg = typeof bulUrgent === 'function' ? bulUrgent() : 0; return urg + l.length; }
+function dmN() { return (S.dm && S.dm.unread) || 0; }
+function heroSpots() {
+  return '<svg class="spots" viewBox="0 0 390 260" preserveAspectRatio="none" aria-hidden="true"><g fill="currentColor" style="color:var(--spot)">' +
+    [[30,40,14,10],[80,20,9,7],[340,30,16,11],[300,80,10,8],[360,140,13,9],[40,150,11,8],[150,30,8,6],[250,20,10,7],[200,220,12,9],[90,230,9,7],[320,230,14,10]].map(s =>
+      '<ellipse cx="'+s[0]+'" cy="'+s[1]+'" rx="'+s[2]+'" ry="'+s[3]+'" transform="rotate(-14 '+s[0]+' '+s[1]+')"/>').join('') + '</g></svg>';
+}
+function heroCopy() {
+  if (S.net === 'offline' && S.hadData) return { mood: 'over', line: '我讀不到最新的', sub: '先給你 ' + fmtClock(S.lastOk) + ' 的那份。' };
+  if (S.net === 'offline') return { mood: 'over', line: '我讀不到案子', sub: '連不上資料庫。網路回來我會自己再抓一次。' };
+  if (S.net === 'auth') return { mood: 'over', line: '金鑰失效了', sub: '請向管理員重新索取網址。' };
+  if (!S.hadData && S.net === 'loading') return { mood: 'thinking', line: '我在把案子擺上桌', sub: '再一下。' };
+  const n = inbox().length, act = activeItems().filter(i => i.progressStatus !== 'done');
+  const d = new Date(tnow() + 8 * H), hr = d.getUTCHours();
+  const name = myName(), who = name ? esc(name) : '你好';
+  const hi = hr < 11 ? '早' : hr < 18 ? '午' : '晚';
+  const greet = who + hi + '，';
+  if (n) return { mood: 'speaking', line: greet + n + ' 張新案等你點頭', sub: act[0] ? (esc(nm(act[0])) + ' ' + esc(keyLeft(act[0])) + '，最優先。') : '先點最急的那張。' };
+  if (act.length) return { mood: 'speaking', line: greet + '手上跑 ' + act.length + ' 件', sub: act[0] ? (esc(nm(act[0])) + ' ' + esc(keyLeft(act[0])) + '，最優先。') : '先看進行中的案子。' };
+  if (SCAN_LANES.some(scanning)) return { mood: 'thinking', line: greet + '我在掃新案', sub: '掃完判讀過才會上看板。' };
+  return { mood: 'sleepy', line: '今天沒事', sub: '沒有新案、沒有逾期，我照常掃。' };
+}
+function hero() {
+  const h = heroCopy(), fu = fuN(), dm = dmN();
+  return '<header class="hero">' + heroSpots() + '<div class="row"><h1>好咖皮條客</h1>' +
+    '<button class="pill" type="button" data-act="open-fu">公告' + (fu ? ' ' + fu : '') + '</button>' +
+    '<button class="pill" type="button" data-act="open-dm">私訊' + (dm ? ' ' + dm : '') + '</button>' +
+    '<button class="pill" type="button" data-act="open-skin" aria-label="外觀">⋯</button></div>' +
+    '<div class="stage"><button class="facebtn" type="button" data-act="open-chat" aria-label="跟肉咖大聊天，不綁案子">' + rkFace('', 100) + '</button>' +
+    '<div class="bub"><b>' + heroKeep(h.line) + '</b>' + h.sub + '</div></div></header>';
+}
+function heroKeep(line) {
+  const m = String(line || '').match(/^(.*，)(\d+\s*張新案等你點頭)$/);
+  if (m) return m[1] + '<span class="keep">' + m[2] + '</span>';
+  return line;
+}
+function dayBadge(it) {
+  const t = target(it), m = Number.isFinite(t.at) ? t.at - tnow() : NaN, hot = lvOf(it) === 'hot';
+  let big = '—', unit = '未定';
+  if (t.kind === 'none' || t.kind === 'tbd' || !Number.isFinite(m)) { big = '—'; unit = t.kind === 'tbd' ? '未定' : '沒寫'; }
+  else if (m <= 0) { big = '到'; unit = t.kind === 'dl' ? '截止' : '了'; }
+  else if (m >= D) { big = String(Math.ceil(m / D)); unit = '天'; }
+  else { big = String(Math.max(1, Math.ceil(m / 36e5))); unit = '時'; }
+  return '<span class="day' + (hot || (Number.isFinite(m) && m > 0 && m <= 3 * D) ? ' hot' : '') + '"><b class="num">' + big + '</b><span>' + unit + '</span></span>';
+}
+function goFind() {
+  if (FIND_TABS.includes(S.tab)) return;
+  const first = FIND_TABS.map(k => ({ k, l: laneList(k) })).filter(x => x.l.length)
+    .sort((a, b) => (target(a.l[0]).at || Infinity) - (target(b.l[0]).at || Infinity))[0];
+  goTab(first ? first.k : 'tender');
+}
+function findTabs(cur) {
+  return '<div class="tabs2" role="group" aria-label="案源">' + FIND_TABS.map(k => {
+    const n = laneList(k).length, on = k === cur;
+    return '<button type="button" style="--c:var(--c-' + k + ')" aria-pressed="' + on + '" data-tab="' + k + '">' + LN[k] + (n ? ' ' + n : '') + '</button>';
+  }).join('') + '</div>';
+}
+
 function renderTabs() {
   const loadingEmpty = !S.hadData && S.net === 'loading', hot = !loadingEmpty && hasHot();
-  const n = k => k === 'home' ? mineItems().length : k === 'archive' ? (S.arch.list ? S.arch.list.length : '') : laneList(k).length;
-  $('#tabs').innerHTML = ORDER.map(k => '<button class="tab" type="button" data-b="' + k + '" data-tab="' + k + '"' + (S.tab === k ? ' aria-current="page"' : '') + '>' +
-    (k === 'active' && hot ? '<i class="hot" aria-hidden="true">▲</i>' : '') + '<b>' + (loadingEmpty ? '·' : n(k)) + '</b><span>' + TAB_N[k] + (k === 'active' && hot ? '<span class="vh">，有急件</span>' : '') + '</span></button>').join('');
+  const findN = FIND_TABS.reduce((s, k) => s + laneList(k).length, 0);
+  const n = k => k === 'find' ? findN : k === 'active' ? laneList('active').length : 0;
+  const cur = S.tab === 'home' ? 'home' : FIND_TABS.includes(S.tab) ? 'find' : S.tab === 'active' ? 'active' : '';
+  const icon = { home: ICONS.home, find: ICONS.search, active: ICONS.flow };
+  const go = k => k === 'find' ? ' data-act="go-find"' : ' data-tab="' + (k === 'active' ? 'active' : 'home') + '"';
+  $('#tabs').innerHTML = '<div class="tabbar-in">' + TABBAR.map(k => {
+    const badge = loadingEmpty ? '' : n(k);
+    return '<button class="tab" type="button"' + go(k) + (cur === k ? ' aria-current="page"' : '') + '>' +
+      icon[k] + '<span>' + TABBAR_N[k] + (k === 'active' && hot ? '<span class="vh">，有急件</span>' : '') + '</span>' +
+      (badge ? '<b class="tbdg">' + badge + '</b>' : '') + '</button>';
+  }).join('') + '</div>';
   $('#tabs').hidden = S.net === 'auth' && !S.hadData;
 }
 
@@ -377,35 +471,69 @@ function hello() {
   return '<p class="dl2">' + (d.getUTCMonth() + 1) + ' 月 ' + d.getUTCDate() + ' 日 週' + WD[d.getUTCDay()] + '・' + (hr < 11 ? '早安' : hr < 18 ? '午安' : '晚安') + (myName() ? '，' + esc(myName()) : '') + '</p>';
 }
 function homePage() {
-  if (!S.hadData && S.net === 'loading') return skel();
+  if (window.PIX_PREVIEW && window.__pixHome && typeof window.__pixHome.page === 'function') {
+    if (!S.hadData && S.net === 'loading') return window.__pixHome.page();
+    return window.__pixHome.page();
+  }
+  if (!S.hadData && S.net === 'loading') return hero() + skel();
   const all = activeItems(), act = all.filter(i => i.progressStatus !== 'done'), a = act[0], m = mineItems();
-  const left = keyLeft;
   let band;
-  if (m.length) { const s = mineSteps(m[0])[0]; band = '<button class="band b3" type="button" data-act="open-progress" data-id="' + esc(m[0].id) + '"><span class="tx"><b>輪到你 ' + m.length + ' 案</b><span>' + esc((s && s.name) || m[0].progressStage || '') + '・' + esc(nm(m[0])) + '</span></span><span class="ar" aria-hidden="true">›</span></button>'; }
-  else if (a) { const s = curStep(a); band = '<button class="band b3" type="button" data-act="open-progress" data-id="' + esc(a.id) + '"><span class="tx"><b>最急：' + esc(nm(a)) + '</b><span>' + esc(left(a)) + (s && s.owner ? '・輪到 ' + esc(s.owner) : '') + '</span></span><span class="ar" aria-hidden="true">›</span></button>'; }
-  else band = '<div class="band b3"><span class="tx"><b>今天沒有要追的</b><span>好～Cut！</span></span></div>';
-  const room = k => {
-    if (k === 'active') {
-      const hot = a && lvOf(a) === 'hot', bad = act.filter(x => pv(x).alert).length;
-      return '<button class="room w" type="button" data-b="active" data-tab="active"><span class="rt"><span class="rn">進行中</span>' + rst('active') + '</span>' +
-        '<span class="rg"><span class="n">' + all.length + '<small>案</small></span>' + (a ? '<span class="rc"><span class="l1">' + (hot ? '▲ ' : '') + '最急' + esc(left(a)) + '・' + esc(nm(a)) + '</span><span class="l2">' + (bad ? bad + ' 案卡住或快到期' : '沒有卡住的') + '</span></span>'
-          : '<span class="rc"><span class="l1">沒有進行中的案子</span><span class="l2">到待看的房間按「要做」</span></span>') + '</span></button>';
-    }
-    const l = laneList(k), f = l[0], hot = f && lvOf(f) === 'hot', t = f && target(f);
-    const lt = !f ? (k === 'watch' ? '肉咖盯著' : '這籃收工了') : t.kind === 'none' ? '沒有截止日' : t.at - tnow() <= 0 ? '時間到' : (hot ? '▲ ' : '') + '最急剩 ' + (approx(f) ? '約 ' : '') + shortLeft(t.at - tnow());
-    return '<button class="room" type="button" data-b="' + k + '" data-tab="' + k + '"><span class="rt"><span class="rn">' + LN[k] + '</span>' + rst(k) + '</span><span class="n">' + l.length + '<small>張</small></span><span class="rb"><span class="l2">' + esc(lt) + '</span></span></button>';
+  if (m.length) {
+    const s = mineSteps(m[0])[0];
+    band = '<button class="next" type="button" data-act="open-progress" data-id="' + esc(m[0].id) + '"><div class="t"><b>輪到你 ' + m.length + ' 案</b><span>' + esc((s && s.name) || m[0].progressStage || '') + '・' + esc(nm(m[0])) + '</span></div><span class="tap">去看</span></button>';
+  } else if (a) {
+    const s = curStep(a);
+    band = '<button class="next" type="button" data-act="open-progress" data-id="' + esc(a.id) + '"><div class="t"><b>' + esc(nm(a)) + '</b><span>' + esc(keyLeft(a)) + (s && s.owner ? '・輪到 ' + esc(s.owner) : '') + '</span></div><span class="tap">去看</span></button>';
+  } else {
+    band = '<div class="next"><div class="t"><b>今天沒有要追的</b><span>新案進來我會先判讀。</span></div></div>';
+  }
+  const slotDue = k => {
+    const f = laneList(k)[0], tg = f && target(f);
+    if (!f) return k === 'watch' ? '肉咖盯著' : k === 'active' ? '沒有在跑的' : '這區看完了';
+    if (!tg || !Number.isFinite(tg.at)) return '沒有截止日';
+    if (tg.at - tnow() <= 0) return '時間到';
+    return '最急 ' + (approx(f) ? '約 ' : '') + shortLeft(tg.at - tnow());
   };
-  return hello() + band + '<div class="rooms">' + room('active') + room('tender') + room('grant') + room('pitch') + room('watch') + '</div>' + rkStrip() + homeFoot();
+  const slot = (k, label, colorVar, go) => {
+    const n = k === 'active' ? all.length : laneList(k).length;
+    const unit = k === 'active' ? '案' : '張';
+    return '<button class="slot" style="--c:var(' + colorVar + ')" type="button" ' + go + '><span class="ttl">' + label + '</span><span class="d">' + esc(slotDue(k)) + '</span><span class="n num">' + n + '<small>' + unit + '</small></span></button>';
+  };
+  const desk = '<div class="h"><h2>肉咖的桌子</h2><small>點一格進去</small></div><div class="desk">' +
+    slot('tender', LN.tender, '--c-tender', 'data-tab="tender"') +
+    slot('grant', LN.grant, '--c-grant', 'data-tab="grant"') +
+    slot('pitch', LN.pitch, '--c-pitch', 'data-tab="pitch"') +
+    slot('active', '進行中', '--c-active', 'data-tab="active"') +
+    '</div>';
+  const runList = act.slice(0, 3);
+  const runLane = '<div class="h"><h2>我在跑的</h2><small>卡住的在上面</small></div>' +
+    (runList.length ? '<div class="lane">' + runList.map(acard).join('') + '</div>' : '<div class="empty"><h3>沒有進行中的案子</h3><p>到找案按「要做」，案子會出現在這裡。</p><button class="tap btn-s" type="button" data-act="go-find">去找案</button></div>');
+  const hn = holdItems().length, archN = S.arch.list ? S.arch.list.length : '';
+  const foot = '<div class="home-foot">' +
+    '<button class="skl" type="button" data-act="open-hold">待決區<b>' + hn + '</b></button>' +
+    '<button class="skl" type="button" data-tab="archive">封存' + (archN !== '' ? '<b>' + archN + '</b>' : '') + '</button>' +
+    '<button class="skl" type="button" data-act="open-skin"><span>外觀</span><b>' + SKINS[S.skin] + '</b></button></div>' +
+    '<div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v99"><span>好咖皮條客 ' + esc(APP_V) + (window.PIX_PREVIEW ? '・示範資料，不會寫入正式資料庫' : '') + '</span></div>';
+  const emptyAll = !inbox().length && !act.length;
+  if (emptyAll && S.hadData) {
+    return hero() + '<div class="empty"><h3>都處理完了</h3><p>新案進來我會先判讀。</p><button class="tap btn-s" type="button" data-act="go-find">去找案</button></div>' + foot;
+  }
+  return hero() + band + '<div class="lanes">' + desk + runLane + '</div>' + foot;
 }
 function rkState() { return SCAN_LANES.some(scanning) ? 'think' : [...S.pend.values()].some(l => l.length) ? 'speak' : 'idle'; }
-const rkFace = (cls) => '<span class="rk' + (cls ? ' ' + cls : '') + '" data-st="' + rkState() + '" aria-hidden="true"><img alt="" src="icons/rouka.jpg?v91"></span>';
+function rkMood() { const st = rkState(); return st === 'think' ? 'thinking' : st === 'speak' ? 'speaking' : 'idle'; }
+function rkFace(cls, size) {
+  size = size || 36;
+  if (window.BotFace) return '<span class="rk facehost' + (cls ? ' ' + cls : '') + '" data-face="roukaB" data-size="' + size + '" data-mood="' + rkMood() + '" data-st="' + rkState() + '" aria-hidden="true"></span>';
+  return '<span class="rk' + (cls ? ' ' + cls : '') + '" data-st="' + rkState() + '" aria-hidden="true"><img alt="" src="icons/rouka.jpg?v99"></span>';
+}
 function rkStrip() {
   const lasts = SCAN_LANES.map(k => lastScan(scanOf(k))).filter(Boolean), last = lasts.length ? Math.max(...lasts) : 0;
   const n = unreadReplies().length;
   const t = SCAN_LANES.some(scanning) ? '掃描中，掃完判讀過才會上看板' : n ? '有 ' + n + ' 則新回覆' : last ? (tnow() - last < D ? hm(last) : fmtDay(last)) + ' 掃過一輪，有事直接跟牠說' : '有事直接跟牠說';
   return '<div class="rks r3"><button class="rkm" type="button" data-act="open-chat">' + rkFace() + '<span class="tx"><b>肉咖</b><span>' + esc(t) + '</span></span><span class="ar" aria-hidden="true">›</span></button></div>';
 }
-const homeFoot = () => '<button class="skl" type="button" data-act="open-skin"><span>外觀</span><b>' + SKINS[S.skin] + '</b><span class="ar" aria-hidden="true">›</span></button><div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v91"><span>好咖皮條客 ' + esc(APP_V) + '</span></div>';
+const homeFoot = () => '<button class="skl" type="button" data-act="open-skin"><span>外觀</span><b>' + SKINS[S.skin] + '</b><span class="ar" aria-hidden="true">›</span></button><div class="foot"><img alt="好咖 BUDDY PLUS!" src="icons/logo.png?v99"><span>好咖皮條客 ' + esc(APP_V) + '</span></div>';
 
 // ---------------- 畫面：籃頁（房間頂只留名字、數量、狀態；其餘收進「說明」） ----------------
 function laneHead(k, n) {
@@ -429,8 +557,12 @@ function lanePage(k) {
   const loadingEmpty = !S.hadData && S.net === 'loading';
   let l = laneList(k);
   if (k === 'active') { if (S.mine && !mineItems().length) S.mine = false; if (S.mine) l = mineItems(); }
-  const body = loadingEmpty ? skel() : l.length ? l.map(k === 'active' ? acard : card).join('') : laneEmpty(k);
-  return laneHead(k, loadingEmpty ? '·' : l.length) + body;
+  const list = loadingEmpty ? skel() : l.length ? '<div class="lane">' + l.map(it => (it.status === 'doing' ? acard(it) : card(it))).join('') + '</div>' : laneEmpty(k);
+  const isFind = FIND_TABS.includes(k);
+  const head = isFind
+    ? findTabs(k) + '<div class="roomhead" style="--c:var(--c-' + k + ')">' + rkFace('', 40) + '<p>' + (k === 'tender' ? '依截止時間排，最急的在最上面。政府標案由管理員或有權限的同事決定要不要做。' : LANES.find(x => x.k === k).d) + '</p></div>'
+    : laneHead(k, loadingEmpty ? '·' : l.length);
+  return hero() + head + list;
 }
 
 // ---------------- 畫面：封存（分頁內就是列表；點一列看唯讀詳細） ----------------
@@ -443,7 +575,7 @@ function archivePage() {
   const rows = !l ? '<p class="lg">讀取封存中…</p>' : l.length ? l.map(archRow).join('')
     : '<div class="empty"><b>' + (S.arch.err ? '封存讀不到' : S.arch.q || S.arch.year ? '找不到「' + esc(S.arch.q || S.arch.year) + '」' : '還沒有結案的案子') + '</b><p>' + (S.arch.err ? '請稍後再試。' : S.arch.q || S.arch.year ? '換個關鍵字，或清掉年份篩選。' : '在進行中的進度按「結案…」就會放到這裡。') + '</p>' +
       (S.arch.q || S.arch.year ? '<button class="bp" type="button" data-act="arch-clear">清除搜尋與篩選</button>' : '') + '</div>';
-  return '<div class="bhw" data-b="archive"><div class="bh"><h2>封存</h2><span class="cn">' + (l ? l.length : '·') + '</span></div><p class="desc">已結案、作廢的案子。點一列看當時的進度與檔案。</p></div>' +
+  return hero() + '<div class="bhw" data-b="archive"><div class="bh"><h2>封存</h2><span class="cn">' + (l ? l.length : '·') + '</span></div><p class="desc">已結案、作廢的案子。點一列看當時的進度與檔案。</p></div>' +
     '<label class="fld"><span>搜尋案名、機關、案號</span><input id="arch-q" type="search" value="' + esc(S.arch.q) + '" placeholder="例：觀光" autocomplete="off"></label>' +
     '<div class="chips" style="margin-top:10px">' + [''].concat(years).map(v => '<button class="chip" type="button" data-act="arch-year" data-y="' + v + '" aria-pressed="' + (String(S.arch.year) === String(v)) + '">' + (v ? v + ' 年' : '全部年份') + '</button>').join('') + '</div>' +
     '<p class="lg" aria-live="polite">' + (S.arch.busy ? '<span class="spin"></span> 搜尋中…' : '') + '</p>' + rows;
@@ -469,16 +601,17 @@ function renderMain() {
   else if (S.net === 'offline' && !S.hadData) html = '<div class="empty"><b>載入失敗</b><p>連不到伺服器，也沒有上次的內容可以顯示。請確認網路後再試。</p><button class="bp" type="button" data-act="retry">再試一次</button></div>';
   else if (S.tab === 'home') html = homePage();
   else if (S.tab === 'archive') html = archivePage();
-  else if (WIDE.matches) html = '<div class="board">' + ['tender', 'grant', 'pitch', 'active', 'watch'].map(k => '<div class="col' + (k === S.tab ? ' sel' : '') + '" data-b="' + k + '">' + lanePage(k) + '</div>').join('') + '</div>';
   else html = '<div data-b="' + S.tab + '">' + lanePage(S.tab) + '</div>';
   const ae = document.activeElement, kq = ae && ae.id === 'arch-q' ? [ae.selectionStart, ae.selectionEnd] : null;
   main.innerHTML = html;
+  mountFaces(main);
   if (kq) { const t = $('#arch-q'); if (t) { t.focus({ preventScroll: true }); try { t.setSelectionRange(kq[0], kq[1]); } catch (e) {} } }
   window.scrollTo(0, keepY);
   S.fresh.clear();
 }
 const renderBoard = renderMain;
 function goTab(k, dir) {
+  if (k === 'watch') k = 'active';
   if (!ORDER.includes(k)) return;
   const changed = k !== S.tab; S.tab = k; renderMain();
   if (changed) { window.scrollTo(0, 0); const f = $('#main').firstElementChild; if (f && !SW.rm.matches) { f.classList.add(dir === 'l' ? 'swipe-l' : dir === 'r' ? 'swipe-r' : 'in'); } }
@@ -698,7 +831,7 @@ function fullView(it) {
   return { t: nm(it), b, f };
 }
 const chatBtn = (key, n) => { const u = unreadReplies().filter(m => (m.itemId || '') === key).length, d = (S.draft.get(key) || '').trim();
-  return '<button class="bq" type="button" data-act="dock-toggle" data-key="' + esc(key) + '" aria-label="跟肉咖說，' + n + ' 則' + (u ? '，有 ' + u + ' 則新回覆' : '') + (d ? '，有沒送出的草稿' : '') + '">跟肉咖說（' + n + '）' + (u ? '<i class="rk-dot" aria-hidden="true"></i>' : '') + (d ? '・有草稿' : '') + '</button>'; };
+  return '<button class="bq" type="button" data-act="dock-toggle" data-key="' + esc(key) + '" aria-label="跟肉咖說，' + n + ' 則' + (u ? '，有 ' + u + ' 則新回覆' : '') + (d ? '，有沒送出的草稿' : '') + '">這一案・跟肉咖說' + (n ? '（' + n + '）' : '') + (u ? '<i class="rk-dot" aria-hidden="true"></i>' : '') + (d ? '・有草稿' : '') + '</button>'; };
 
 // ----- 進度抽屜：一打開只看到「現在這一步」，其餘收成列 -----
 const stepOpen = new Set();
@@ -841,7 +974,7 @@ function archivedView(it) {
 }
 
 // ----- 外觀（每人自選，入口在首頁最下面一行） -----
-const SKD = { 1: '深夜藍紫底，每個房間一個顏色', 2: '深色底，只有進行中是紅的', 3: '黑白高對比，跟著手機的淺色深色' };
+const SKD = { 1: '深紫夜空底，每個房間一個顏色', 2: '日光豹紋，黃底與桃紅主按鈕', 3: '高對比時刻表，跟著手機淺色深色' };
 function skinView() {
   const b = '<p class="lead">選一個自己看得順的。只改你自己的畫面，別人看到的不變。</p>' + Object.keys(SKINS).map(v => { const on = String(S.skin) === v;
       return '<button class="sko" type="button" data-act="skin-set" data-v="' + v + '" aria-pressed="' + on + '"' + (S.prefBusy ? ' disabled' : '') + '><i class="sw sw' + v + '" aria-hidden="true"></i><span class="tx"><b>' + SKINS[v] + '</b><span>' + SKD[v] + '</span></span><span class="ck" aria-hidden="true">' + (on ? '✓ 使用中' : '') + '</span></button>'; }).join('') +
@@ -882,11 +1015,20 @@ function composer(key) {
   const d = S.draft.get(key) || '';
   return '<div class="cmp"><label class="vh" for="chat-input">要跟肉咖說的話</label><textarea id="chat-input" data-key="' + esc(key) + '" maxlength="' + MSG_MAX + '" rows="1" placeholder="' + (key ? '例：這案幫我盯截止時間' : '想請肉咖做什麼？') + '">' + esc(d) + '</textarea><button class="bm" type="button" data-act="msg-send" data-key="' + esc(key) + '">傳給肉咖</button></div>';
 }
+function cardOpener(it) {
+  const bits = ['這張是「' + nm(it) + '」'];
+  const left = keyLeft(it); if (left) bits.push(left);
+  const s = curStep(it);
+  if (s && s.name) bits.push('現在這一步是「' + s.name + '」' + (s.owner ? '，輪到 ' + s.owner : ''));
+  bits.push('你想先問哪一件？');
+  return bits.join('。');
+}
 function cardChatView(it) {
   const k = it.id, n = (threadOf(k) || []).length;
-  const b = '<div class="chhead">' + rkFace() + '<p>這裡講的只跟這一案有關。' + MSG_NOTE + '</p></div>' + threadHTML(k, '還沒有對話。想到什麼直接講，例如「這案幫我問窗口簡報幾點」。') +
+  const b = '<div class="chtag"><span>這一案</span><b>' + esc(nm(it)) + '</b></div>' +
+    '<div class="chhead">' + rkFace() + '<p>' + esc(cardOpener(it)) + ' ' + MSG_NOTE + '</p></div>' + threadHTML(k, '還沒有對話。想到什麼直接講，例如「這案幫我問窗口簡報幾點」。') +
     (canDelMsg() && n ? '<p class="adm"><button class="bl purge" type="button" data-act="msg-clear" data-key="' + esc(k) + '">清空這張卡的對話…</button></p>' : '');
-  return { t: '跟肉咖說・' + nm(it), back: 'dock-toggle', backKey: k, b, f: composer(k) };
+  return { t: '這一案・' + nm(it), back: 'dock-toggle', backKey: k, b, f: composer(k) };
 }
 function chatView() {
   const unread = {}, last = new Map();
@@ -896,9 +1038,10 @@ function chatView() {
   const oth = recent.length ? fold('chatcards', '各案最近對話', recent.map(m => { const it = get(m.itemId), u = unread[m.itemId] || 0, body = m.body.length > 40 ? m.body.slice(0, 40) + '…' : m.body;
       return '<button class="arow cc-row" type="button" data-act="chat-card" data-id="' + esc(m.itemId) + '"><b>' + esc(it ? nm(it) : (m.itemShortTitle || '已不在看板的案子')) + (u ? '・' + u + ' 則新回覆' : '') + '</b><span>' + (sysMsg(m) ? '' : esc(m.author || '不明') + '：') + esc(body) + '・' + relTime(m.createdAt, tnow()) + '</span></button>'; }).join(''),
       Object.keys(unread).length ? Object.keys(unread).length + ' 案有新回覆' : recent.length + ' 案') : '';
-  const b = '<div class="chhead">' + rkFace() + '<p>公司電腦上的守宮，負責找案、讀公告、建資料夾、提醒大家。這裡講的不綁案子。' + MSG_NOTE + '</p></div>' +
+  const b = '<div class="chtag chtag-all"><span>大聊天</span><b>不綁任何一張卡</b></div>' +
+    '<div class="chhead">' + rkFace() + '<p>這裡是跟肉咖的總對話，不綁案子。找案、公告、提醒都可以講。' + MSG_NOTE + '</p></div>' +
     presHTML() + (oth ? '<div class="fos" style="margin:0 0 14px">' + oth + '</div>' : '') + threadHTML('', '還沒有對話。有事直接跟肉咖說。');
-  return { t: '跟肉咖說', b, f: composer('') };
+  return { t: '大聊天', b, f: composer('') };
 }
 async function loadPresence() {
   if (!can('admin') || !api || !api.presence || S.presOff) return;
@@ -1089,11 +1232,13 @@ function renderDrawer() {
   dr.classList.add('show');
   chatRestore(keep);
   if (v === 'chat') markSeen(''); else if (it && dockShow.has(it.id)) markSeen(it.id);
+  mountFaces(dr);
 }
 function renderAll() {
   renderLive(); renderNotice(); renderMain(); renderSheet();
   if (S.drawer) { if (!['chat', 'archived', 'followups', 'skin', 'dm', 'dmsend'].includes(S.drawer.view) && !get(S.drawer.id)) closeDrawer(true); else renderDrawer(); }
   renderDlg(); renderRk(); renderFuBtn(); DM.renderDmBtn(); syncOverlay();
+  if (window.PIX_PREVIEW && window.__pixProj && window.__pixProj.state && window.__pixProj.state().id) window.__pixProj.refresh();
 }
 
 // ---------------- 疊層開關 ----------------
@@ -1136,11 +1281,11 @@ function restoreFocus() {
 let toastT;
 function toast(msg, opt = {}) {
   const t = $('#toast'); clearTimeout(toastT);
-  t.className = opt.bad ? 'bad' : '';
+  t.className = (opt.bad ? 'bad' : '') + (opt.undo && !opt.bad ? ' u10' : '');
   t.innerHTML = '<span class="sbp">' + softBreak(msg) + '</span>' + (opt.undo ? '<button type="button" id="toast-undo">復原</button>' : '');
   t.hidden = false; void t.offsetWidth; t.classList.add('show');
   if (opt.undo) $('#toast-undo').onclick = () => { t.classList.remove('show'); t.hidden = true; opt.undo(); };
-  toastT = setTimeout(() => { t.classList.remove('show'); t.hidden = true; }, opt.bad ? 7000 : 6000);
+  toastT = setTimeout(() => { t.classList.remove('show'); t.hidden = true; }, opt.undo && !opt.bad ? 10000 : opt.bad ? 7000 : 6000);
 }
 function clap() { const m = $('#app'); m.classList.remove('clap'); void m.offsetWidth; m.classList.add('clap'); }
 
@@ -1267,7 +1412,21 @@ function renderRk() {
   const n = unreadReplies().length;
   b.hidden = S.net === 'auth';
   b.innerHTML = rkFace() + '<span class="tl-l">肉咖</span>' + (n ? '<i class="rk-dot" aria-hidden="true"></i>' : '');   // 窄螢幕只留頭像
-  b.setAttribute('aria-label', '跟肉咖說' + (n ? '，有 ' + n + ' 則新回覆' : ''));
+  b.setAttribute('aria-label', '跟肉咖大聊天' + (n ? '，有 ' + n + ' 則新回覆' : ''));
+  // v94 新版：每一頁右下角都有肉咖小浮動頭像（老大 11/30 定），在底部分頁上方，點了開大聊天；專案頁用它自己那顆（只聊這張卡）
+  if (window.PIX_PREVIEW) {
+    let f = $('#rkfab');
+    if (!f) {
+      f = document.createElement('button'); f.id = 'rkfab'; f.className = 'rk-fab'; f.type = 'button';
+      f.dataset.act = 'open-chat'; f.setAttribute('aria-haspopup', 'dialog');
+      f.innerHTML = rkFace('', 52) + '<i class="rk-dot" aria-hidden="true" hidden></i>';
+      document.body.appendChild(f); mountFaces(f);
+    }
+    f.hidden = S.net === 'auth';
+    f.querySelector('.rk-dot').hidden = !n;
+    f.setAttribute('aria-label', '跟肉咖大聊天，不綁案子' + (n ? '，有 ' + n + ' 則新回覆' : ''));
+    if (window.__pixHome && window.__pixHome.say) window.__pixHome.say();   // v99：首頁說話列跟著換
+  }
 }
 async function ensureMsgs(key, force) {
   if (!api || !api.msgList || S.net === 'auth' || S.msgBusy.has(key)) return;
@@ -1582,7 +1741,7 @@ function openArchived(id) {
 
 // ---------------- 外觀：每人自選，存在該人金鑰的設定（後端還沒開時只記在這支手機） ----------------
 const SKIN_LS = () => 'copp.skin.v1:' + (api && api.mode === 'mock' ? 'mock:' + (qs.get('mock') || '') : keyTag());
-function applySkin(v) { S.skin = SKINS[v] ? Number(v) : 1; document.documentElement.dataset.skin = S.skin; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = S.skin === 3 ? '#ffffff' : '#07060d'; }
+function applySkin(v) { S.skin = SKINS[v] ? Number(v) : 2; document.documentElement.dataset.skin = S.skin; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = S.skin === 2 ? '#FFC738' : S.skin === 1 ? '#0E1020' : '#0C0C0D'; if (window.__haokaFeel && window.__haokaFeel.paint) window.__haokaFeel.paint(); }
 function skinCache(v) { try { if (v) localStorage.setItem(SKIN_LS(), String(v)); return Number(localStorage.getItem(SKIN_LS()) || 0); } catch (e) { return 0; } }
 async function loadPrefs(fromWho) {
   if (fromWho && fromWho.skin) { S.prefRemote = true; applySkin(fromWho.skin); skinCache(S.skin); return; }
@@ -1762,6 +1921,7 @@ document.addEventListener('click', e => {
     case 'open-fu': if (S.sheet) closeSheet(); openFu(); break;
     case 'upd': doUpdate(true); break;
     case 'open-skin': openPanel('skin'); break;
+    case 'go-find': if (S.drawer) closeDrawer(true); if (S.sheet) closeSheet(); goFind(); break;
     case 'skin-set': setSkin(act.dataset.v); break;
     case 'copy-path': copyPath(id); break;
     case 'arch-start': { const x = get(id), re = !!(x && x.progressStatus === 'done'); S.dlg = { type: 'archive', id, kind: re && x.archiveKind || '', note: '', step: 'pick', re }; renderDlg(); break; }
@@ -1836,9 +1996,10 @@ $('#main').addEventListener('touchend', e => {
   if (!SW.on) return; SW.on = false;
   const t = e.changedTouches[0], dx = t.clientX - SW.x, dy = t.clientY - SW.y;
   if (Math.abs(dx) <= 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || overlayOpen() || !SW.mq.matches) return;
-  const i = ORDER.indexOf(S.tab), j = i + (dx < 0 ? 1 : -1);
-  if (i < 0 || j < 0 || j >= ORDER.length) return;
-  goTab(ORDER[j], dx < 0 ? 'l' : 'r');
+  const SWORDER = ['home', 'tender', 'grant', 'pitch', 'active'];
+  const i = SWORDER.indexOf(S.tab), j = i + (dx < 0 ? 1 : -1);
+  if (i < 0 || j < 0 || j >= SWORDER.length) return;
+  goTab(SWORDER[j], dx < 0 ? 'l' : 'r');
 }, { passive: true });
 $('#main').addEventListener('touchcancel', () => { SW.on = false; }, { passive: true });
 (WIDE.addEventListener ? WIDE.addEventListener.bind(WIDE, 'change') : WIDE.addListener.bind(WIDE))(() => renderMain());
@@ -1852,7 +2013,7 @@ function pasteKey() {
   if (k.length >= 20) { saveKey(k); location.reload(); } else if (v) toast('這不像金鑰，請貼完整網址', { bad: true });
 }
 function startUpdates() {   // 自動換新版：說明卡頁面也要（不然沒金鑰的人永遠停在舊版）
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  if (!window.PIX_PREVIEW && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
     navigator.serviceWorker.ready.then(reg => { if (reg.active) reg.active.postMessage({ keep: APP_V }); kickWaiting(); }).catch(() => {});
   }
@@ -1871,9 +2032,9 @@ function renderNoKey() {
 const DM = makeDm({ S, $, esc, para, relTime, tnow, can, myName, rkFace, toast, renderDrawer, syncOverlay, closeDrawer, setAuth, renderAll, reason, AdapterError, keyTag, qs,
   api: () => api, setLastFocus: () => { if (!S.drawer) lastFocus = document.activeElement; } });
 (async function boot() {
-  if (!hasKey() && !new URLSearchParams(location.search).has('mock')) { renderNoKey(); startUpdates(); return; }
+  if (!hasKey() && !new URLSearchParams(location.search).has('mock') && !window.PIX_PREVIEW) { renderNoKey(); startUpdates(); return; }
   api = await createAdapter();
-  applySkin(skinCache() || 1);           // 先用這支手機記的外觀畫，避免閃一下；whoami／opp_pref_get 回來再以金鑰設定為準
+  applySkin(skinCache() || 2);           // 預設日炎豹紋；有手機或金鑰設定就用那一個
   loadSnapshot();
   S.net = 'loading'; renderAll();
   unsub = api.subscribe(ping, on => { S.rt = on; renderLive(); }) || (() => {});
@@ -1885,3 +2046,37 @@ const DM = makeDm({ S, $, esc, para, relTime, tnow, can, myName, rkFace, toast, 
   setInterval(() => { if (document.querySelector('[data-elapsed]')) tick(); }, 1000);
   startUpdates();
 })();
+
+if (typeof window !== 'undefined' && window.PIX_PREVIEW) {
+  window.__haokaApp = {
+    get, can, myName, esc, nm, curStep, curIdx, stepTotal, keyLeft, submitted, items, activeItems, goTab,
+    toast, actDel, actNo, actHold, actUnstash, actBuild, canBuild,
+    threadOf, ensureMsgs, cardOpener, unreadReplies, markSeen, openChat, rkFace, mountFaces,
+    replies: () => { const all = msgsAll(), un = new Set(unreadReplies().map(m => m.id));   // v99：首頁說話列用，asker＝這則在回誰
+      return all.filter(m => m.author === RK && !sysMsg(m)).map(m => { const q = m.replyTo && all.find(x => x.id === m.replyTo); return { ...m, asker: q ? q.author : '', unread: un.has(m.id) ? 1 : 0 }; }); },
+    bidOk, bidHot, bidDone, pv, ownerIsMe, canMarkStep,
+    S, closeDrawer, closeSheet, renderAll, ensureEvents, loadItemFu, ensureProgress, hero, myNames, ownerIsMe,
+    fmtDay, fmtClock, relTime, shortLeft, tnow,
+    eventsOf: (id) => S.events.get(id),
+    fuOf: (id) => (S.fu && S.fu.byItem && S.fu.byItem.get(id)) || [],
+    unreadOf: (id) => unreadReplies().filter(m => (m.itemId || '') === id).length,
+    patchItem: (id, patch) => { const it = get(id); if (!it) return; S.items.set(id, Object.assign({}, it, patch)); renderAll(); },
+    sendMsg: (id, body) => { const btn = document.querySelector('[data-act="msg-send"][data-key="'+CSS.escape(id)+'"]'); S.draft.set(id, body); if (typeof sendMsg === 'function') { /* fall through */ } }
+  };
+  /* sendMsg：沿用官方送出，若當下沒有輸入框就自己寫進待送 */
+  window.__haokaApp.sendMsg = (id, body) => {
+    try {
+      S.draft.set(id, body);
+      const ev = { type: 'click' };
+      const fake = document.createElement('button');
+      fake.dataset.act = 'msg-send';
+      fake.dataset.key = id;
+      /* 直接找內部送出：看 onAct 走 data-act */
+      fake.setAttribute('data-act','msg-send');
+      fake.setAttribute('data-key', id);
+      document.body.appendChild(fake);
+      fake.click();
+      fake.remove();
+    } catch (e) { toast('這個功能還沒開通', { bad: true }); }
+  };
+}

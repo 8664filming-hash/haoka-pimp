@@ -1,32 +1,50 @@
 <!doctype html>
-<html lang="zh-Hant" data-skin="1" data-layout="2" data-tab="today">
+<html lang="zh-Hant" data-skin="2" data-layout="2" data-tab="today">
 <head>
+<script>
+window.PIX_PREVIEW=true;
+(function(){
+  var u=new URL(location.href);
+  if(u.pathname.indexOf('/preview/haoka')===0 && !u.pathname.endsWith('/')) u.pathname=u.pathname+'/';
+  if(!u.searchParams.has('mock')) u.searchParams.set('mock','1');
+  if(u.href!==location.href) history.replaceState(null,'',u);
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      rs.forEach(function(r){ if(r.scope.indexOf('/preview/haoka')!==-1) r.unregister(); });
+    });
+  }
+})();
+</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>好咖皮條客</title>
 <meta name="description" content="政府標案、補助徵件、企劃提案與進行中進度，集中在這裡看">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#07060d">
+<meta name="theme-color" content="#FFC738">
 <meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="皮條客">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<!-- v90：manifest 與圖示的網址刻意維持 v81 那一版的寫法不動（Borry 2026-11-22：不要讓同事重新下載；manifest 的 start_url／scope／icon 不改）。
-     manifest 本身沒有 start_url／scope，主畫面圖示開的是當初加入時的網址（含 ?k=），換版不影響。 -->
+<!-- manifest 與圖示的網址刻意維持 v81（同事主畫面圖示不要重抓）。畫面層是 v99。 -->
 <link rel="manifest" href="manifest.webmanifest?v81">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v81">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v81">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v81">
-<link rel="stylesheet" href="css/app.css?v91">
-<!-- 網路字型只當加分：不擋畫面，載入完再換上；沒網路時走系統字型。 -->
+<link rel="stylesheet" href="css/app.css?v99">
+<link rel="stylesheet" href="css/pix.css?v99">
+<link rel="stylesheet" href="css/pix_company.css?v99">
+<link rel="stylesheet" href="css/pix_project.css?v99">
+<link rel="stylesheet" href="css/pix_home.css?v99">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"></noscript>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"></noscript>
+<script>/* v93 鎖雙指放大（老大 12/01 06:02「二鎖」，做法同逐流 v257）：iOS 會忽略 user-scalable=no，所以再擋 gesture 事件與兩指以上的 touchmove；一指捲動、點按不受影響 */(function(){var no=function(e){e.preventDefault()};document.addEventListener('gesturestart',no,{passive:false});document.addEventListener('gesturechange',no,{passive:false});document.addEventListener('gestureend',no,{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
 </head>
 <body>
+<div class="pix-preview">預覽・示範資料，不會寫入正式資料庫。三套外觀都可以換。　<a href="comments.html" style="color:inherit;text-decoration:underline">步驟留言三個方向</a></div>
 <button id="updbar" data-act="upd" type="button" hidden>有新版本，點一下更新</button>
 <div class="field" aria-hidden="true"></div>
 <div id="app">
@@ -42,15 +60,24 @@
     <div id="hot" hidden></div>
   </header>
   <div class="note" id="notice" hidden role="status"></div>
-  <nav id="tabs" aria-label="分頁"></nav>
   <main id="main"></main>
+  <nav id="tabs" class="tabbar" aria-label="主要分頁"></nav>
 </div>
 <div id="scrim"></div>
 <aside class="panel" id="sheet" role="dialog" aria-modal="true" aria-label="待決區"></aside>
 <aside class="panel" id="drawer" role="dialog" aria-modal="true" aria-label="詳細資料"></aside>
 <div id="dlg" hidden></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<!-- 改版時 css／js 網址後面的 ?v 要跟 version.json、sw.js 的 CACHE 一起換，手機才不會拿到新舊混搭的檔 -->
-<script type="module" src="js/app.js?v91"></script>
+<script src="js/bot_face.unified.js?v99"></script>
+<script src="js/pix_feel.js?v99"></script>
+<script src="js/pix_company.js?v99"></script>
+<script src="js/pix_faces.js?v99"></script>
+<script src="js/pix_home.js?v99"></script>
+<script>
+window.PIX_PREVIEW=true;
+(function(){var u=new URL(location.href);if(!u.searchParams.has('mock')){u.searchParams.set('mock','1');history.replaceState(null,'',u);}})();
+</script>
+<script type="module" src="js/app.js?v99"></script>
+<script src="js/pix_project.js?v99"></script>
 </body>
 </html>
