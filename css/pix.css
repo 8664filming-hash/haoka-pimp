@@ -254,6 +254,8 @@ html[data-skin="1"] .card .segs i,html[data-skin="3"] .card .segs i{background:r
 .bhw .bh h2{font-size:var(--fs-1);font-weight:800}
 .bhw .cn{margin-left:auto;font-weight:800;color:var(--ink-3)}
 .bhb,.tog{min-height:44px;padding:0 12px;border-radius:var(--rs);font-weight:700;color:var(--ink-2)}
+/* v98：「說明 ▾」字色改用 var(--bi)，修橘色漸層上對比不足 */
+.bhw .bhb{color:var(--bi)}
 .tog[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .bh2{display:flex;align-items:center;gap:8px;margin-top:4px}
 .desc{color:var(--ink-3);font-size:14px;padding:4px 0}
